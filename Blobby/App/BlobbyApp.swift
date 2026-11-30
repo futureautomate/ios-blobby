@@ -4,6 +4,7 @@ import UserNotifications
 @main
 struct BlobbyApp: App {
     @StateObject private var store = HabitStore(demo: LaunchOptions.demo)
+    @StateObject private var purchases = Purchases()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -20,6 +21,7 @@ struct BlobbyApp: App {
         WindowGroup {
             HomeView()
                 .environmentObject(store)
+                .environmentObject(purchases)
                 .overlay { UndoToast().environmentObject(store) }
                 .alert(item: $store.earlyCheckIn) { early in
                     Alert(

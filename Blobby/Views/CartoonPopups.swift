@@ -107,6 +107,8 @@ struct PoofView: View {
 /// Small settings sheet: reset data, load demo habits, version.
 struct SettingsView: View {
     @EnvironmentObject var store: HabitStore
+    @EnvironmentObject var purchases: Purchases
+    @State private var showingPaywall = false
     @Environment(\.dismiss) private var dismiss
 
     private enum Pending: Equatable { case reset, sample, restore }
@@ -151,6 +153,14 @@ struct SettingsView: View {
                 row(emoji: "🙂", title: profileName.isEmpty ? "About you" : profileName,
                     subtitle: "Change your name or buddy") {
                     withAnimation(.spring) { showingAbout = true }
+                }
+
+                row(emoji: purchases.isUnlocked ? "💜" : "✨",
+                    title: purchases.isUnlocked ? "Blobby Unlimited" : "Unlock Blobby Unlimited",
+                    subtitle: purchases.isUnlocked
+                        ? "Unlimited habits. Thank you for supporting Blobby!"
+                        : "Free keeps \(Purchases.freeHabitLimit) habits. One-time unlock, or restore a purchase") {
+                    showingPaywall = true
                 }
 
                 appearancePicker
@@ -221,6 +231,12 @@ struct SettingsView: View {
                 // Signing details for debugging sideloaded builds: hidden; tap the version line 5 times to show.
                 if showSigning {
                     // Developer tools: hidden from normal users.
+                    Toggle(isOn: Binding(get: { purchases.devUnlocked }, set: { purchases.setDevUnlocked($0) })) {
+                        Text("Pretend Unlimited is bought (testing)")
+                            .font(.cartoon(14, .bold))
+                            .foregroundStyle(Ink.text)
+                    }
+                    .tint(HabitColor.mint.main)
                     row(emoji: "✨", title: "Load sample habits",
                         subtitle: "Replace everything with demo habits (testing only)") {
                         withAnimation(.spring) { pending = .sample }
@@ -317,6 +333,11 @@ struct SettingsView: View {
             } else {
                 withAnimation { backupMessage = "😕 That file isn't a Blobby backup" }
             }
+        }
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView()
+                .environmentObject(store)
+                .environmentObject(purchases)
         }
         .sheet(isPresented: $showingRecap) {
             WeeklyRecapView()

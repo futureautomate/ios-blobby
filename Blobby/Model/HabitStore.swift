@@ -11,6 +11,8 @@ final class HabitStore: ObservableObject {
     @Published var lastLog: LogEvent?
     /// A check-in tapped before its window opens, waiting for the user to confirm.
     @Published var earlyCheckIn: EarlyCheckIn?
+    /// Set once, the first time any habit is completed: the best moment to ask for a rating.
+    @Published var firstWin = false
 
     private let persist: Bool
 
@@ -69,6 +71,7 @@ final class HabitStore: ObservableObject {
         guard (h.log[key] ?? 0) < 1 else { return }
         habits[i].log[key] = 1
         let late = h.isLate(time)
+        if !late { noteWin() }
         if late && !habits[i].lateDays.contains(key) { habits[i].lateDays.append(key) }
         save()
         let lastNight = !Calendar.current.isDate(day, inSameDayAs: time)
@@ -121,8 +124,18 @@ final class HabitStore: ObservableObject {
         guard let i = habits.firstIndex(where: { $0.id == id }) else { return }
         let key = Habit.key(Date())
         let current = habits[i].log[key] ?? 0
+        let wasDone = habits[i].isDone()
         habits[i].log[key] = max(0, current + delta)
         save()
+        if !wasDone && habits[i].isDone() { noteWin() }
+    }
+
+    /// The first completion ever triggers the rating prompt (once per install, never in demo runs).
+    private func noteWin() {
+        let key = "reviewAskedForFirstWin"
+        guard LaunchOptions.demo == nil, !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        firstWin = true
     }
 
     /// Deletes every habit and its history.

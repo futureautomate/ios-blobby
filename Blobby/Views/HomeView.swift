@@ -5,6 +5,9 @@ struct HomeView: View {
     @EnvironmentObject var store: HabitStore
     @State private var path: [UUID] = []
     @State private var showingAdd = false
+    @State private var showingPaywall = false
+    @EnvironmentObject private var purchases: Purchases
+    @Environment(\.requestReview) private var requestReview
     @State private var showingSettings = false
 
     // Edit / delete flow
@@ -64,7 +67,7 @@ struct HomeView: View {
                         header
 
                         if store.habits.isEmpty {
-                            EmptyStateView { showingAdd = true }
+                            EmptyStateView { requestAdd() }
                                 .padding(.top, 30)
                         } else {
                             if !tipSeen && !editing && hintStage == nil {
@@ -180,6 +183,19 @@ struct HomeView: View {
         }
         .tint(Ink.color)
         .sensoryFeedback(.impact(weight: .medium), trigger: editTick)
+        .sheet(isPresented: $showingPaywall) {
+            PaywallView()
+                .environmentObject(store)
+                .environmentObject(purchases)
+        }
+        .onChange(of: store.firstWin) { _, win in
+            guard win else { return }
+            // Let the celebration play first, then ask.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                requestReview()
+                store.firstWin = false
+            }
+        }
         .sheet(isPresented: $showingAdd) {
             AddHabitView()
                 .environmentObject(store)
@@ -237,6 +253,7 @@ struct HomeView: View {
         .sheet(isPresented: $showingSettings) {
             SettingsView()
                 .environmentObject(store)
+                .environmentObject(purchases)
         }
         .task {
             if let i = LaunchOptions.openIndex, store.habits.indices.contains(i) {
@@ -408,11 +425,16 @@ struct HomeView: View {
                         .accessibilityLabel("Reports")
                     circleButton("gearshape.fill", fill: Card.color, size: 46) { showingSettings = true }
                         .accessibilityLabel("Settings")
-                    circleButton("plus", fill: HabitColor.sunny.main, ink: Ink.color, size: 56) { showingAdd = true }
+                    circleButton("plus", fill: HabitColor.sunny.main, ink: Ink.color, size: 56) { requestAdd() }
                         .accessibilityLabel("Add habit")
                 }
                 .transition(.scale.combined(with: .opacity))
             }
+    }
+
+    /// Free Blobby keeps a few habits; past that, show the one-time unlock instead of the form.
+    private func requestAdd() {
+        if purchases.canAdd(currentCount: store.habits.count) { showingAdd = true } else { showingPaywall = true }
     }
 
     private func circleButton(_ symbol: String, fill: Color, ink: Color = Ink.text, size: CGFloat, action: @escaping () -> Void) -> some View {

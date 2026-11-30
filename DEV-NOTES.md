@@ -16,11 +16,15 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 
 - Website: https://futureautomate.github.io/ios-blobby/ (`docs/`), privacy: `/privacy.html`, support: `/support.html`
 - Store screenshots: Actions → "App Store screenshots" (manual) → `store-screenshots` branch (6.9")
-- Pricing decided (2026-11-25): **paid upfront, one-time, every feature included** (like Procreate) —
-  no free tier, no in-app purchases, no subscription, no ads. Price around $3.99 (≈ ₹399 tier); a launch price
-  ($1.99–2.99 for the first weeks) can be set with an App Store price schedule. Future features (widgets, Watch,
-  iCloud) ship to existing buyers for free; raise the price for new buyers as they arrive.
-- Listing: "Blobby: Habit Buddies" · "Cute habit tracker & streaks" · Health & Fitness · 4+ · promo codes for reviewers.
+- Pricing (changed 2026-12-01, replaces paid-upfront): **free download, 3 habits free with every feature; one-time
+  non-consumable "Blobby Unlimited" `com.futureautomate.blobby.unlimited` at $4.99 (≈ ₹449–499 tier)** unlocks unlimited
+  habits forever. Family Sharing on. No subscription, no ads. Why: App Store search ranking runs on downloads + ratings
+  (HabitKit playbook); free download gets far more of both. A yearly plan can be *added* later if data says so (adding is
+  easy, removing isn't). Existing habits over the limit are kept; only adding is gated.
+- Rating prompt: native `requestReview` 2 s after the first ever completion (once per install, never in demo runs).
+- Listing (to research in Astro before naming): name leads with the search term, e.g. "Blobby: Cute Habit Tracker";
+  subtitle with different words ("Streaks, Routines & Goals"); keyword field 100 chars, no repeats, no competitor names.
+  Health & Fitness · 4+ · promo codes for reviewers. Privacy label: Data Not Collected.
 - Account: individual Apple Developer account (seller = legal name). Steps in `../APP-STORE-PUBLISHING-INDIA.md`.
 
 ## Parked
@@ -55,3 +59,4 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 - v0.11.0: design pass 1 — sample-data row only in hidden dev tools; Reset moved to bottom as a coral danger card; Today header stacks for large text; check-in cards show "⏰ 2h 10m left" instead of an empty bar; level-up copy rewritten.
 - v0.11.1: report summary line has no trailing emoji (the 🌱 wrapped onto its own line and looked like a stray logo); smoothness — mascots animate at 30 fps (was 120), live blurs replaced by gradients, Add-habit picker characters static, Reports numbers cached (were recomputed every redraw); check-in card full width again; reset card readable at night; share card spaced out, names same size (wrap to 2 lines).
 - v0.11.2: check-in window — bedtime habits open 5 h before the deadline, others 4 h; tapping earlier asks "Bit early for …? Check in anyway / Not yet" (EarlyCheckIn alert at app root). Unit test added.
+- v0.12.0: freemium — Purchases (StoreKit 2) with 3 free habits, PaywallView (buddies + dashed spot, perks, Unlock/Restore, Privacy/Terms), Settings row, hidden dev toggle "Pretend Unlimited is bought"; review prompt after the first completion.
