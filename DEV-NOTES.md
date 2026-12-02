@@ -25,7 +25,13 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
   - Genre: **Character** (like Finch, Duolingo, Tolan). The buddy is the product; the habit list serves it.
   - Gap: rivals use soft gradients and soft greens/teals. Blobby owns **sticker style: thick ink outlines on cream
     paper (#FFFAF0 / ink #212133), cartoon pop colours**; at night a purple sky (#1B1733) with stars.
-  - Brand pair: **Sunny #FFC233 (actions, +, unlock) + Grape #9E75F5 (your buddy, brand)**; the five habit colours are the cast.
+  - Brand pair: **Grape #9E75F5 = identity** (your buddy, app icon, paywall headings, night sky, website) and
+    **Sunny #FFC233 = action + reward** (+ button, Unlock, stars, streak flame, celebrations). The five habit colours
+    are each habit's personality. Psychology: yellow = optimism/attention (anxious if overused), purple = calm, care,
+    a bit of magic; complementary pair, playful, distinct for red-green colour blindness; both positive in India.
+  - Colour rules: **one yellow element per screen**; yellow only as a fill with ink text (never yellow text on cream);
+    **never red for failure** (missed = plain white circle + sad/worried buddy, never an error colour); coral only for
+    "over limit" and destructive actions (Reset). A streak at risk shows a *concerned* buddy, not an angry one.
   - Character rules: real emotions (happy / worried / sad / party), grows with progress (fill, levels, accessories),
     big celebrations on completion, rounded shapes everywhere.
   - Voice: short, warm, playful, never guilt-tripping. Notifications specific + well-timed + human
