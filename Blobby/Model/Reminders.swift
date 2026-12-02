@@ -60,16 +60,16 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
                     content.title = "\(habit.emoji) \(habit.kind.reminderTitle(habit: habit.name))"
                     switch habit.type {
                     case .checkIn:
-                        content.body = habit.deadlineText.map { "Check in by \($0) to keep your streak." }
-                            ?? "Tap to check in for today."
+                        content.body = habit.deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }
+                            ?? "Tap to check in for today. \(habit.kind.title) is cheering you on."
                     case .limit:
-                        content.body = "Limit: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)) today. Tap to log what you've used."
+                        content.body = "Today's limit is \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). Log anything you have and \(habit.kind.title) keeps count."
                     case .count:
                         if d == 0 {
                             let left = max(habit.goal - habit.amount(on: day), 0)
-                            content.body = "\(left.clean) \(habit.unitLabel(for: left)) to go today. Tap to log it."
+                            content.body = "Just \(left.clean) \(habit.unitLabel(for: left)) to go. One tap and \(habit.kind.title) does a happy wiggle."
                         } else {
-                            content.body = "Today's goal: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). Tap to log it."
+                            content.body = "Goal today: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). One tap at a time."
                         }
                     }
                     content.sound = .default

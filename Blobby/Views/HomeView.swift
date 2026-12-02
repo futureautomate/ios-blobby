@@ -30,6 +30,10 @@ struct HomeView: View {
     @State private var showingShare = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var menuFor: Habit?
+    @State private var appeared = false
+    @State private var partyStart: Date?
+    @AppStorage("allDoneCelebrated") private var allDoneCelebrated = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// When the long-press menu last opened: the finger lifting right after must not also open the habit.
     @State private var lastLongPress = Date.distantPast
     @AppStorage("tipLongPressSeen") private var tipSeen = false
@@ -56,6 +60,16 @@ struct HomeView: View {
     /// Only habits scheduled for today count towards "x of y done".
     private var todays: [Habit] { store.habits.filter { $0.isScheduled() } }
     private var doneCount: Int { todays.filter { $0.goodToday }.count }
+    private var allDoneToday: Bool { !todays.isEmpty && doneCount == todays.count }
+    /// The one habit to nudge next: first scheduled, unfinished build-up or check-in habit.
+    private var nextHabitID: UUID? {
+        guard !editing, hintStage == nil, doneCount > 0 else { return nil }
+        return active.first { $0.isScheduled() && !$0.finishedToday && $0.type != .limit }?.id
+    }
+    /// Late evening with habits still open: the buddy looks concerned (never angry).
+    private var worried: Bool {
+        Calendar.current.component(.hour, from: Date()) >= 20 && !todays.isEmpty && !allDoneToday
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -116,9 +130,10 @@ struct HomeView: View {
                                 .id(stage)
                                 .transition(.scale(scale: 0.5, anchor: .bottom).combined(with: .opacity))
                             }
-                            ForEach(active) { habit in
+                            ForEach(Array(active.enumerated()), id: \.element.id) { index, habit in
                                 HabitCard(
                                     habit: habit,
+                                    isNext: habit.id == nextHabitID,
                                     editing: editing,
                                     poofing: poofing.contains(habit.id),
                                     onOpen: {
@@ -147,6 +162,11 @@ struct HomeView: View {
                                 .modifier(ReorderModifier(habit: habit, enabled: editing,
                                                           dragging: $dragging, store: store))
                                 .opacity(dragging == habit.id ? 0.4 : 1)
+                                // Staggered entrance: cards arrive one after another on open.
+                                .opacity(appeared ? 1 : 0)
+                                .offset(y: appeared || reduceMotion ? 0 : 18)
+                                .animation(.spring(response: 0.5, dampingFraction: 0.85)
+                                            .delay(Double(min(index, 8)) * 0.045), value: appeared)
                                 .transition(.asymmetric(insertion: .scale.combined(with: .opacity),
                                                         removal: .opacity))
                             }
@@ -188,6 +208,27 @@ struct HomeView: View {
             PaywallView()
                 .environmentObject(store)
                 .environmentObject(purchases)
+        }
+        .overlay {
+            if let start = partyStart {
+                ConfettiView(start: start)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            if !appeared { DispatchQueue.main.async { appeared = true } }
+        }
+        .onChange(of: allDoneToday) { _, done in
+            // Peak-end: the last habit of the day gets the biggest moment, once per day.
+            let today = Habit.key(Date())
+            guard done, allDoneCelebrated != today, LaunchOptions.demo == nil else { return }
+            allDoneCelebrated = today
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                SoundFX.shared.play(.fanfare)
+                withAnimation { partyStart = Date() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { withAnimation { partyStart = nil } }
+            }
         }
         .onChange(of: store.firstWin) { _, win in
             guard win else { return }
@@ -377,8 +418,12 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     if !profileName.isEmpty {
-                        BlobMascot(progress: 0.65, color: HabitColor(rawValue: profileColor) ?? .ocean,
-                                   kind: MascotKind(rawValue: profileKind) ?? .blob, size: 26, animated: false)
+                        // Your buddy reacts to the day: fills as habits get done, worried late, parties when all done.
+                        BlobMascot(progress: todays.isEmpty ? 0.65 : max(0.15, Double(doneCount) / Double(todays.count)),
+                                   color: HabitColor(rawValue: profileColor) ?? .ocean,
+                                   kind: MascotKind(rawValue: profileKind) ?? .blob, size: 30,
+                                   celebrate: allDoneToday, sad: worried, animated: allDoneToday)
+                            .accessibilityLabel(allDoneToday ? "Your buddy is celebrating" : (worried ? "Your buddy is a bit worried" : "Your buddy"))
                     }
                     Text(Profile.greeting(profileName.trimmingCharacters(in: .whitespaces)))
                         .font(.cartoon(15, .bold))
@@ -395,7 +440,7 @@ struct HomeView: View {
                     .font(.cartoon(40))
                     .foregroundStyle(Ink.text)
                 if !store.habits.isEmpty {
-                    Text("\(doneCount) of \(todays.count) done today")
+                    Text(allDoneToday ? "All done today! 🎉" : "\(doneCount) of \(todays.count) done today")
                         .font(.cartoon(16, .bold))
                         .foregroundStyle(Ink.text.opacity(0.6))
                         .contentTransition(.numericText())
@@ -515,6 +560,7 @@ struct HomeView: View {
 
 struct HabitCard: View {
     let habit: Habit
+    var isNext: Bool = false
     var editing: Bool = false
     var poofing: Bool = false
     let onOpen: () -> Void
@@ -538,7 +584,8 @@ struct HabitCard: View {
         HStack(spacing: 14) {
             HStack(spacing: 14) {
                 BlobMascot(progress: habit.progress(), color: habit.color, kind: habit.kind, size: 78, bump: bump,
-                           sticker: habit.emoji, sad: habit.isOver(), accessories: habit.unlocked,
+                           sticker: habit.emoji, sad: habit.isOver(),
+                           accessories: Array(habit.unlocked.suffix(1)),   // newest only here; full outfit on its own screen
                            animated: !editing)          // hold still while arranging
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -625,6 +672,21 @@ struct HabitCard: View {
         }
         .padding(14)
         .cartoonCard()
+        // "Up next": one quiet tag in the habit's own colour (not yellow: one yellow thing per screen).
+        .overlay(alignment: .topTrailing) {
+            if isNext {
+                Text("Up next")
+                    .font(.cartoon(11, .heavy))
+                    .foregroundStyle(habit.color.tone)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(habit.color.light))
+                    .overlay(Capsule().stroke(Ink.color, lineWidth: 1.5))
+                    .offset(x: -14, y: -9)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: isNext)
         .opacity(habit.isScheduled() || editing ? 1 : 0.7)
         // Arranging: no jiggle; a drag handle replaces the + button instead
         .overlay(alignment: .trailing) {

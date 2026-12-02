@@ -71,9 +71,18 @@ enum HabitColor: Int, Codable, CaseIterable, Identifiable, Hashable {
         })
     }
 
-    /// Fill for a finished habit's tick: deep shade by day, glowing yellow at night.
+    /// Fill for a finished habit's tick: deep shade by day, the habit's own bright colour at night
+    /// (was yellow for every habit at night, which broke "one yellow thing per screen").
     var doneFill: Color {
-        Color(UIColor { $0.userInterfaceStyle == .dark ? rgb(0xFFD34D) : UIColor(self.deep) })
+        let night: UIColor
+        switch self {
+        case .ocean: night = rgb(0x5AAEFF)
+        case .mint:  night = rgb(0x45DDA9)
+        case .sunny: night = rgb(0xFFD34D)
+        case .coral: night = rgb(0xFF8585)
+        case .grape: night = rgb(0xB49BFF)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? night : UIColor(self.deep) })
     }
     /// Tick colour on top of `doneFill`.
     static let doneInk = Color(day: .white, night: rgb(0x0C0A1A))
@@ -235,5 +244,18 @@ struct ProgressPill: View {
         }
         .frame(height: height)
         .animation(.spring(response: 0.6, dampingFraction: 0.7), value: progress)
+    }
+}
+
+
+/// A quick side-to-side shake, like a wrong passcode. Drive it with an Int that increments.
+struct ShakeEffect: GeometryEffect {
+    var shakes: CGFloat
+    var animatableData: CGFloat {
+        get { shakes }
+        set { shakes = newValue }
+    }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: 9 * sin(shakes * .pi * 4), y: 0))
     }
 }

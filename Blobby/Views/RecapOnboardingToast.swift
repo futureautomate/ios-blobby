@@ -610,6 +610,7 @@ struct OnboardingView: View {
     private let lastPage = 3
     @State private var remind = true
     @State private var bump = 0
+    @State private var shakes = 0
 
     var body: some View {
         ZStack {
@@ -652,7 +653,13 @@ struct OnboardingView: View {
                 .animation(.spring, value: page)
                 .padding(.bottom, 16)
 
-                Button(action: next) {
+                Button {
+                    if blocked {
+                        withAnimation(.linear(duration: 0.4)) { shakes += 1 }   // say "not yet" physically
+                    } else {
+                        next()
+                    }
+                } label: {
                     Text(page == lastPage ? "Let's go!" : "Next")
                         .font(.cartoon(20))
                         .foregroundStyle(.white)
@@ -661,7 +668,9 @@ struct OnboardingView: View {
                 }
                 .cartoonCard(radius: 20, fill: blocked ? .gray : (page == 1 ? buddyColor.main : (picked?.color.main ?? HabitColor.ocean.main)))
                 .buttonStyle(BouncyButtonStyle())
-                .disabled(blocked)
+                .modifier(ShakeEffect(shakes: CGFloat(shakes)))
+                .sensoryFeedback(.error, trigger: shakes)
+                .accessibilityHint(blocked ? (page == 1 ? "Enter your name first" : "Pick a habit first") : "")
                 .padding(.horizontal, 24)
                 .padding(.bottom, 20)
             }

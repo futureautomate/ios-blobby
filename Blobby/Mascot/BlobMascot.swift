@@ -37,6 +37,7 @@ struct BlobMascot: View {
 
     @State private var fill: Double = 0
     @State private var squash: Bool = false
+    @State private var wobble: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
 
@@ -77,6 +78,13 @@ struct BlobMascot: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.32)) { squash = false }
             }
+            // Follow-through: a little wobble that settles a beat after the squash.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) { wobble = 5 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+                    withAnimation(.spring(response: 0.55, dampingFraction: 0.28)) { wobble = 0 }
+                }
+            }
         }
     }
 
@@ -115,6 +123,7 @@ struct BlobMascot: View {
                         }
                     }
                     .scaleEffect(x: (squash ? 1.18 : 1.0) / breathe, y: (squash ? 0.82 : 1.0) * breathe, anchor: .bottom)
+                    .rotationEffect(.degrees(wobble), anchor: .bottom)
                     .offset(y: -jump)
             }
             .frame(width: size, height: size * 1.05)
