@@ -12,6 +12,9 @@ struct CartoonConfirm: View {
     let confirmTitle: String
     let onCancel: () -> Void
     let onConfirm: () -> Void
+    /// Optional third action shown under the two buttons (e.g. "Unlock to restore all").
+    var extraTitle: String? = nil
+    var onExtra: (() -> Void)? = nil
 
     @State private var shown = false
 
@@ -56,6 +59,17 @@ struct CartoonConfirm: View {
                     .buttonStyle(BouncyButtonStyle())
                 }
                 .padding(.top, 6)
+                if let extraTitle, let onExtra {
+                    Button(action: onExtra) {
+                        Text(extraTitle)
+                            .font(.cartoon(16))
+                            .foregroundStyle(Ink.color)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 48)
+                    }
+                    .cartoonCard(radius: 16, fill: HabitColor.sunny.main)
+                    .buttonStyle(BouncyButtonStyle())
+                }
             }
             .padding(22)
             .cartoonCard(radius: 28)
@@ -123,6 +137,12 @@ struct SettingsView: View {
     @State private var showSigning = false
     @AppStorage(SoundFX.settingKey) private var soundOn = true
     @AppStorage(Appearance.key) private var appearance = Appearance.auto.rawValue
+
+    /// A backup with more habits than the free limit, opened by someone who hasn't unlocked.
+    private var restoreOverLimit: Bool {
+        guard let b = restoreFrom else { return false }
+        return !purchases.isUnlocked && b.habits.count > Purchases.freeHabitLimit
+    }
 
     private var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
@@ -277,10 +297,12 @@ struct SettingsView: View {
                     message: p == .reset
                         ? "All habits and their history will be deleted. This can't be undone."
                         : (p == .sample ? "Your current habits will be replaced by 5 demo habits."
-                           : "Your current habits will be replaced by the \(restoreFrom?.habits.count ?? 0) habits in the backup."),
+                           : (restoreOverLimit
+                              ? "This backup has \(restoreFrom?.habits.count ?? 0) habits. Free Blobby keeps \(Purchases.freeHabitLimit), so only the first \(Purchases.freeHabitLimit) will be restored. Unlock Blobby Unlimited (or restore your purchase) to bring back all of them. The backup file stays as it is."
+                              : "Your current habits will be replaced by the \(restoreFrom?.habits.count ?? 0) habits in the backup.")),
                     color: p == .reset ? .coral : (p == .sample ? .grape : .ocean),
                     kind: p == .reset ? .blob : (p == .sample ? .sprout : .drop),
-                    confirmTitle: p == .reset ? "Reset" : (p == .sample ? "Replace" : "Restore"),
+                    confirmTitle: p == .reset ? "Reset" : (p == .sample ? "Replace" : (restoreOverLimit ? "Restore \(Purchases.freeHabitLimit)" : "Restore")),
                     onCancel: { withAnimation(.spring) { pending = nil; restoreFrom = nil } },
                     onConfirm: {
                         withAnimation(.spring) {
@@ -289,7 +311,8 @@ struct SettingsView: View {
                             case .sample: store.loadSample()
                             case .restore:
                                 if let b = restoreFrom {
-                                    store.replaceAll(b.habits)
+                                    // Free users get the first few habits; the rest need Blobby Unlimited.
+                                    store.replaceAll(purchases.isUnlocked ? b.habits : Array(b.habits.prefix(Purchases.freeHabitLimit)))
                                     if !b.name.isEmpty {
                                         Profile.save(name: b.name, kind: MascotKind(rawValue: b.kind) ?? .blob,
                                                      color: HabitColor(rawValue: b.color) ?? .ocean)
@@ -301,7 +324,13 @@ struct SettingsView: View {
                             pending = nil
                         }
                         dismiss()
-                    })
+                    },
+                    extraTitle: restoreOverLimit && p == .restore ? "Unlock to restore all" : nil,
+                    onExtra: restoreOverLimit && p == .restore ? {
+                        // Keep the chosen backup; once unlocked, tapping Restore brings back everything.
+                        withAnimation(.spring) { pending = nil }
+                        showingPaywall = true
+                    } : nil)
                 .transition(.opacity)
             }
 
@@ -334,7 +363,10 @@ struct SettingsView: View {
                 withAnimation { backupMessage = "😕 That file isn't a Blobby backup" }
             }
         }
-        .sheet(isPresented: $showingPaywall) {
+        .sheet(isPresented: $showingPaywall, onDismiss: {
+            // Came here from a restore: show the (now full) restore confirmation again.
+            if restoreFrom != nil { withAnimation(.spring) { pending = .restore } }
+        }) {
             PaywallView()
                 .environmentObject(store)
                 .environmentObject(purchases)
