@@ -16,6 +16,8 @@ struct AddHabitView: View {
     @State private var previewBump = 0
     @State private var remind = false
     @State private var reminderTime = Date()
+    @State private var reminderWheelID = 0
+    @State private var deadlineWheelID = 0
     @State private var notifDenied = false
     @State private var repeatDays: Set<Int> = Set(1...7)   // Calendar weekdays, 1 = Sunday
     @State private var type: HabitType = .count
@@ -524,6 +526,7 @@ struct AddHabitView: View {
                 }
                 DatePicker("Deadline", selection: $deadline, displayedComponents: .hourAndMinute)
                     .labelsHidden()
+                    .id(deadlineWheelID)
                     .datePickerStyle(.wheel)
                     .frame(maxWidth: .infinity)
                     .frame(height: 120)
@@ -541,7 +544,8 @@ struct AddHabitView: View {
         let t = AddHabitView.time(h, m)
         let selected = Calendar.current.dateComponents([.hour, .minute], from: deadline) == DateComponents(hour: h, minute: m)
         return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { deadline = t }
+            var tx = Transaction(); tx.disablesAnimations = true
+            withTransaction(tx) { deadline = t; deadlineWheelID += 1 }
         } label: {
             Text("\(icon) \(t.formatted(date: .omitted, time: .shortened))")
                 .font(.cartoon(13, .bold))
@@ -579,6 +583,7 @@ struct AddHabitView: View {
                 }
                 DatePicker("Time", selection: $reminderTime, displayedComponents: .hourAndMinute)
                     .labelsHidden()
+                    .id(reminderWheelID)
                     .datePickerStyle(.wheel)
                     .frame(maxWidth: .infinity)
                     .frame(height: 120)
@@ -623,7 +628,9 @@ struct AddHabitView: View {
         let comps = Calendar.current.dateComponents([.hour, .minute], from: reminderTime)
         let selected = comps.hour == hour && comps.minute == minute
         return Button {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { reminderTime = value }
+            // No animation: an animated wheel scrolls through and writes back in-between times.
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { reminderTime = value; reminderWheelID += 1 }
         } label: {
             Text("\(icon) \(String(format: "%02d:%02d", hour, minute))")
                 .font(.cartoon(13, .bold))
