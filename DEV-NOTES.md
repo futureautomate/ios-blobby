@@ -21,6 +21,15 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
   habits forever. Family Sharing on. No subscription, no ads. Why: App Store search ranking runs on downloads + ratings
   (HabitKit playbook); free download gets far more of both. A yearly plan can be *added* later if data says so (adding is
   easy, removing isn't). Existing habits over the limit are kept; only adding is gated.
+- Design language (genre method, see playbook §7b):
+  - Genre: **Character** (like Finch, Duolingo, Tolan). The buddy is the product; the habit list serves it.
+  - Gap: rivals use soft gradients and soft greens/teals. Blobby owns **sticker style: thick ink outlines on cream
+    paper (#FFFAF0 / ink #212133), cartoon pop colours**; at night a purple sky (#1B1733) with stars.
+  - Brand pair: **Sunny #FFC233 (actions, +, unlock) + Grape #9E75F5 (your buddy, brand)**; the five habit colours are the cast.
+  - Character rules: real emotions (happy / worried / sad / party), grows with progress (fill, levels, accessories),
+    big celebrations on completion, rounded shapes everywhere.
+  - Voice: short, warm, playful, never guilt-tripping. Notifications specific + well-timed + human
+    (e.g. "Droplet is thirsty: 750 ml to go").
 - Competitors (Sensor Tower free tier, US page, worldwide last-month estimates, checked 2026-12-02):
   | App | Model / prices | Downloads/mo | Revenue/mo | Category |
   |---|---|---|---|---|
