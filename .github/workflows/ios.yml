@@ -146,6 +146,9 @@ jobs:
           git checkout -q --orphan ci-screenshots
           git rm -rfq . && git clean -fdxq
           cp /tmp/shots/* .
+          # Half size keeps the push small (full-size pushes kept timing out with HTTP 408).
+          sips -Z 1311 *.png >/dev/null 2>&1 || true
           echo "Screenshots for $SHA" > README.txt
           git add -A && git commit -qm "screenshots $SHA"
-          git push -fq origin HEAD:ci-screenshots
+          git config http.postBuffer 524288000
+          for i in 1 2 3; do git push -fq origin HEAD:ci-screenshots && break; echo "push failed, retry $i"; sleep 10; done
