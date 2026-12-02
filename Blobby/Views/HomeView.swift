@@ -63,7 +63,8 @@ struct HomeView: View {
     private var allDoneToday: Bool { !todays.isEmpty && doneCount == todays.count }
     /// The one habit to nudge next: first scheduled, unfinished build-up or check-in habit.
     private var nextHabitID: UUID? {
-        guard !editing, hintStage == nil, doneCount > 0 else { return nil }
+        // Hidden only while a first-time hint is actually on screen.
+        guard !editing, hintStage == nil || hintHabit == nil, doneCount > 0 else { return nil }
         return active.first { $0.isScheduled() && !$0.finishedToday && $0.type != .limit }?.id
     }
     /// Late evening with habits still open: the buddy looks concerned (never angry).
