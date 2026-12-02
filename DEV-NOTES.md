@@ -21,6 +21,22 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
   habits forever. Family Sharing on. No subscription, no ads. Why: App Store search ranking runs on downloads + ratings
   (HabitKit playbook); free download gets far more of both. A yearly plan can be *added* later if data says so (adding is
   easy, removing isn't). Existing habits over the limit are kept; only adding is gated.
+- Competitors (Sensor Tower free tier, US page, worldwide last-month estimates, checked 2026-12-02):
+  | App | Model / prices | Downloads/mo | Revenue/mo | Category |
+  |---|---|---|---|---|
+  | Finch: Self-Care Pet | free + sub $5.99–9.99/mo, $34.99–69.99/yr | 100K–500K | $1M–10M | Health & Fitness (#31 downloads) |
+  | Streaks | paid upfront $5.99, no sub | 5K–50K | $5K–50K | Health & Fitness (#1 Paid) |
+  | HabitKit | free (few habits) + Pro $0.99–4.99/mo, $5.99–24.99/yr, lifetime $14.99–59.99 | 5K–50K | $5K–50K | Productivity |
+  | Habitica | free + $4.99/mo, $47.99/yr, gems | 5K–50K | $5K–50K | Productivity |
+  | Habitify | free + $8.99/mo, $49.99/yr, lifetime $59.99–119.99 | <5K | $5K–50K | Productivity |
+  | Strides | free + $4.99–9.99/mo, $19.99–39.99/yr, lifetime ≤$149.99 | <5K | <$5K | Productivity |
+  | (Not Boring) Habits | — | <5K | <$5K | Health & Fitness |
+  Takeaways: cute characters work at scale (Finch); pay-once can lead a category (Streaks); everyone A/B tests prices;
+  big apps localise (Streaks 27 languages, HabitKit 17, both incl. Hindi); all run ads. HabitKit's top reviews ask for
+  iCloud sync, Siri/Shortcuts, Health auto-logging, per-day reminder times, sub-habits/routines, Mac app.
+- Decisions from that: launch unlock at **$4.99**, raise to ~$6.99 once reviews come in; category **Health & Fitness**
+  (most plain trackers crowd Productivity); positioning **"cute like Finch, pay once like Streaks"**. Post-launch order:
+  widget → Health steps → Siri/Shortcuts → iCloud sync; later: localise the store listing (Hindi, Spanish, German, Japanese).
 - Rating prompt: native `requestReview` 2 s after the first ever completion (once per install, never in demo runs).
 - Listing (to research in Astro before naming): name leads with the search term, e.g. "Blobby: Cute Habit Tracker";
   subtitle with different words ("Streaks, Routines & Goals"); keyword field 100 chars, no repeats, no competitor names.
