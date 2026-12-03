@@ -95,3 +95,12 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 - v0.13.0: design round 2 build 1 — staggered card entrance; header buddy reacts (fills with the day, worried after 8 pm, parties when all done; "All done today! 🎉"); once-a-day all-done confetti + fanfare; "Up next" tag in the habit colour; Today shows only the newest accessory; mascot wobble follow-through after a tap; onboarding Next shakes + error haptic instead of greying out; friendlier reminder text; night done-ticks use the habit colour (one yellow per screen).
 - v0.13.1: fix "Up next" tag never showing when first-time hints are off (demo, and hints already dismissed paths).
 - v0.13.2: reminder/deadline quick-time chips set the wheel straight to that time (an animated wheel was scrolling and saving in-between times, ending at e.g. 4:56 AM).
+- v0.13.3: "Pretend Unlimited is bought" + sample-data tools compile only into sideload test builds (CI flag BLOBBY_DEV); TestFlight/App Store builds can't unlock for free.
+
+## App Review pre-flight (reviewer spends ~90 s)
+- Every button does something; no "coming soon" (widget stays off until it works).
+- No login, so no demo account, Sign in with Apple or account deletion needed. Say so in Review Notes.
+- IAP: product created + attached to the version, price loads on the paywall, Restore works. Review Notes: "Free plan has 3 habits; tap + for a 4th to see the one-time unlock."
+- Permissions: only notifications, asked when the user turns a reminder on (never at launch).
+- Dev tools absent from release builds (BLOBBY_DEV flag only in CI sideload builds).
+- Store screenshots regenerated from the exact build being submitted.

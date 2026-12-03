@@ -47,6 +47,7 @@ jobs:
           xcodebuild -project "$SCHEME.xcodeproj" -scheme "$SCHEME" \
             -sdk iphonesimulator -configuration Debug \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) BLOBBY_DEV' \
             | grep -E "error:|warning: .*\.swift|BUILD (SUCCEEDED|FAILED)" || true
           test -d "build/Build/Products/Debug-iphonesimulator/$SCHEME.app"
 
@@ -57,6 +58,7 @@ jobs:
             -configuration Release -sdk iphoneos -destination generic/platform=iOS \
             -archivePath "build/$SCHEME.xcarchive" archive \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) BLOBBY_DEV' \
             | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
           test -d "build/$SCHEME.xcarchive/Products/Applications/$SCHEME.app"
       - name: Package IPA

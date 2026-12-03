@@ -250,7 +250,8 @@ struct SettingsView: View {
 
                 // Signing details for debugging sideloaded builds: hidden; tap the version line 5 times to show.
                 if showSigning {
-                    // Developer tools: hidden from normal users.
+                    // Developer tools: sideload test builds only (never in TestFlight/App Store).
+                    if Purchases.devToolsAvailable {
                     Toggle(isOn: Binding(get: { purchases.devUnlocked }, set: { purchases.setDevUnlocked($0) })) {
                         Text("Pretend Unlimited is bought (testing)")
                             .font(.cartoon(14, .bold))
@@ -260,6 +261,7 @@ struct SettingsView: View {
                     row(emoji: "✨", title: "Load sample habits",
                         subtitle: "Replace everything with demo habits (testing only)") {
                         withAnimation(.spring) { pending = .sample }
+                    }
                     }
                     Text(ProvisioningInfo.report)
                         .font(.system(size: 10, weight: .medium, design: .monospaced))

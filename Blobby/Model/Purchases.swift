@@ -17,11 +17,19 @@ final class Purchases: ObservableObject {
     private let cacheKey = "unlimitedUnlocked"
     private let devKey = "devUnlocked"
 
+    /// The "pretend it's bought" switch exists only in sideload test builds (CI adds BLOBBY_DEV).
+    /// TestFlight and App Store builds never have it, so nobody can unlock for free.
+    #if BLOBBY_DEV
+    static let devToolsAvailable = true
+    #else
+    static let devToolsAvailable = false
+    #endif
+
     init() {
         // Cached so the app knows instantly at launch; refreshed from StoreKit right after.
         // Demo/CI runs are unlocked so screenshots can show more than the free limit.
         isUnlocked = UserDefaults.standard.bool(forKey: cacheKey)
-            || UserDefaults.standard.bool(forKey: devKey)
+            || (Self.devToolsAvailable && UserDefaults.standard.bool(forKey: devKey))
             || LaunchOptions.demo != nil
         updates = Task { [weak self] in
             for await result in Transaction.updates {
@@ -51,7 +59,7 @@ final class Purchases: ObservableObject {
         for await result in Transaction.currentEntitlements {
             if case .verified(let t) = result, t.productID == Self.productID, t.revocationDate == nil { owned = true }
         }
-        let dev = UserDefaults.standard.bool(forKey: devKey)
+        let dev = Self.devToolsAvailable && UserDefaults.standard.bool(forKey: devKey)
         UserDefaults.standard.set(owned, forKey: cacheKey)
         isUnlocked = owned || dev || LaunchOptions.demo != nil
     }
@@ -93,5 +101,5 @@ final class Purchases: ObservableObject {
         UserDefaults.standard.set(on, forKey: devKey)
         Task { await refresh() }
     }
-    var devUnlocked: Bool { UserDefaults.standard.bool(forKey: devKey) }
+    var devUnlocked: Bool { Self.devToolsAvailable && UserDefaults.standard.bool(forKey: devKey) }
 }
