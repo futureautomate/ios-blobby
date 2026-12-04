@@ -148,7 +148,8 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git checkout -q --orphan ci-screenshots
           git rm -rfq . && git clean -fdxq
-          cp /tmp/shots/* .
+          # Only finished images/videos under GitHub's 100 MB limit (a cut-off recording leaves a huge temp file).
+          find /tmp/shots -maxdepth 1 -type f \( -name '*.png' -o -name '*.mp4' \) -size -90M -exec cp {} . \;
           # Half size keeps the push small (full-size pushes kept timing out with HTTP 408).
           sips -Z 1311 *.png >/dev/null 2>&1 || true
           echo "Screenshots for $SHA" > README.txt
