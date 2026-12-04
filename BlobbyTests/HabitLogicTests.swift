@@ -40,6 +40,23 @@ final class HabitLogicTests: XCTestCase {
         XCTAssertEqual(h.bestStreak, 2)
     }
 
+    func testMissedYesterdayReportsTheRunItEnded() {
+        var h = habit()
+        complete(&h, [-2, -3, -4])          // 3-day run, then yesterday missed
+        XCTAssertEqual(h.brokenRun, 3)
+        complete(&h, [0])                   // logging today doesn't change what yesterday ended
+        XCTAssertEqual(h.brokenRun, 3)
+    }
+
+    func testNoComebackWhenNothingWasLost() {
+        var h = habit()
+        complete(&h, [-1, -2])              // yesterday done: nothing broken
+        XCTAssertNil(h.brokenRun)
+        var g = habit()
+        complete(&g, [-2])                  // a 1-day run isn't worth a popup
+        XCTAssertNil(g.brokenRun)
+    }
+
     func testPartialDayIsNotDone() {
         var h = habit()
         h.log[Habit.key(day(-1))] = 1999
