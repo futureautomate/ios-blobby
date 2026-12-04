@@ -25,6 +25,11 @@ final class Purchases: ObservableObject {
     static let devToolsAvailable = false
     #endif
 
+    /// One wording for the free limit everywhere (paywall, Settings, backup restore).
+    static func spotsUsed(_ count: Int) -> String {
+        "\(min(count, freeHabitLimit)) of \(freeHabitLimit) free buddy spots used"
+    }
+
     init() {
         // Cached so the app knows instantly at launch; refreshed from StoreKit right after.
         // Demo/CI runs are unlocked so screenshots can show more than the free limit.

@@ -179,7 +179,7 @@ struct SettingsView: View {
                     title: purchases.isUnlocked ? "Blobby Unlimited" : "Unlock Blobby Unlimited",
                     subtitle: purchases.isUnlocked
                         ? "Unlimited habits. Thank you for supporting Blobby!"
-                        : "Free keeps \(Purchases.freeHabitLimit) habits. One-time unlock, or restore a purchase") {
+                        : "\(Purchases.spotsUsed(store.habits.count)). One-time unlock, or restore a purchase") {
                     showingPaywall = true
                 }
 
@@ -300,7 +300,7 @@ struct SettingsView: View {
                         ? "All habits and their history will be deleted. This can't be undone."
                         : (p == .sample ? "Your current habits will be replaced by 5 demo habits."
                            : (restoreOverLimit
-                              ? "This backup has \(restoreFrom?.habits.count ?? 0) habits. Free Blobby keeps \(Purchases.freeHabitLimit), so only the first \(Purchases.freeHabitLimit) will be restored. Unlock Blobby Unlimited (or restore your purchase) to bring back all of them. The backup file stays as it is."
+                              ? "This backup has \(restoreFrom?.habits.count ?? 0) habits. Free Blobby has \(Purchases.freeHabitLimit) buddy spots, so only the first \(Purchases.freeHabitLimit) will be restored. Unlock Blobby Unlimited (or restore your purchase) to bring back all of them. The backup file stays as it is."
                               : "Your current habits will be replaced by the \(restoreFrom?.habits.count ?? 0) habits in the backup.")),
                     color: p == .reset ? .coral : (p == .sample ? .grape : .ocean),
                     kind: p == .reset ? .blob : (p == .sample ? .sprout : .drop),
@@ -362,7 +362,7 @@ struct SettingsView: View {
                 restoreFrom = backup
                 withAnimation(.spring) { pending = .restore }
             } else {
-                withAnimation { backupMessage = "😕 That file isn't a Blobby backup" }
+                withAnimation { backupMessage = "😕 That file isn't a Blobby backup. Pick one named “Blobby backup …”. Nothing was changed." }
             }
         }
         .sheet(isPresented: $showingPaywall, onDismiss: {

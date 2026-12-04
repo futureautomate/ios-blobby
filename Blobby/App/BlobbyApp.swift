@@ -39,6 +39,7 @@ struct BlobbyApp: App {
             if scenePhase == .active && LaunchOptions.demo == nil {
                 store.reloadFromDisk()          // the widget may have logged something
                 Reminders.shared.reschedule(store.habits)
+                store.checkComeback()           // once a day: kind "welcome back" after a missed day
             }
         }
     }

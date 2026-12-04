@@ -13,6 +13,8 @@ final class HabitStore: ObservableObject {
     @Published var earlyCheckIn: EarlyCheckIn?
     /// Set once, the first time any habit is completed: the best moment to ask for a rating.
     @Published var firstWin = false
+    /// Set once a day when a missed day ended a streak: shown as a kind "welcome back" popup.
+    @Published var comeback: Comeback?
 
     private let persist: Bool
 
@@ -138,6 +140,23 @@ final class HabitStore: ObservableObject {
         firstWin = true
     }
 
+    /// Checks (once per day) whether a missed day just ended a streak, so Home can say "welcome back"
+    /// instead of silently showing 0. Never in demo runs unless the screenshot flag asks for it.
+    func checkComeback() {
+        if LaunchOptions.showComeback, let h = habits.first {
+            comeback = Comeback(habitID: h.id, lostRun: 9, others: 1)
+            return
+        }
+        guard LaunchOptions.demo == nil else { return }
+        let key = "comebackShownOn"
+        let today = Habit.key(Date())
+        guard UserDefaults.standard.string(forKey: key) != today else { return }
+        let broken = habits.compactMap { h in h.brokenRun.map { (h, $0) } }.sorted { $0.1 > $1.1 }
+        guard let top = broken.first else { return }
+        UserDefaults.standard.set(today, forKey: key)
+        comeback = Comeback(habitID: top.0.id, lostRun: top.1, others: broken.count - 1)
+    }
+
     /// Deletes every habit and its history.
     func reset() {
         habits = []
@@ -254,6 +273,7 @@ enum LaunchOptions {
     static var scrollToHistory: Bool { args.contains("-history") }
     static var showLevelUp: Bool { args.contains("-levelup") }
     static var showRecap: Bool { args.contains("-recap") }
+    static var showComeback: Bool { args.contains("-comeback") }
     static var showOnboarding: Bool { args.contains("-onboarding") }
     static var showToast: Bool { args.contains("-toast") }
     static var showShare: Bool { args.contains("-share") }
@@ -267,6 +287,13 @@ enum LaunchOptions {
 
 
 /// "Sleep by 11" tapped at noon: ask before counting it.
+struct Comeback: Identifiable {
+    let id = UUID()
+    let habitID: UUID
+    let lostRun: Int
+    let others: Int
+}
+
 struct EarlyCheckIn: Identifiable {
     let id = UUID()
     let habitID: UUID

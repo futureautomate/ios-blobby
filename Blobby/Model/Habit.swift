@@ -450,6 +450,32 @@ struct Habit: Identifiable, Codable, Equatable, Hashable {
         }
     }
 
+    /// The run that just ended: if the last scheduled day before today was missed and it ended a run
+    /// of 2+ days, returns how long that run was. Used for the kind "welcome back" moment.
+    var brokenRun: Int? {
+        let cal = Calendar.current
+        guard let start = startDay.map({ cal.startOfDay(for: $0) }) else { return nil }
+        func prev(_ d: Date) -> Date { cal.date(byAdding: .day, value: -1, to: d) ?? d }
+        var day = prev(cal.startOfDay(for: Date()))
+        var steps = 0
+        while !isScheduled(on: day) {           // skip rest days back to the last scheduled one
+            day = prev(day); steps += 1
+            if steps > 14 || day < start { return nil }
+        }
+        guard day >= start, !isDone(on: day) else { return nil }
+        var run = 0
+        var d = prev(day)
+        steps = 0
+        while steps < 3650 && d >= start {
+            steps += 1
+            if !isScheduled(on: d) { d = prev(d); continue }
+            guard isDone(on: d) else { break }
+            run += 1
+            d = prev(d)
+        }
+        return run >= 2 ? run : nil
+    }
+
     /// Consecutive completed *scheduled* days. Rest days are skipped; today only counts once done.
     var streak: Int {
         let cal = Calendar.current

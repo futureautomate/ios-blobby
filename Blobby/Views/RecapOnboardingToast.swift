@@ -609,6 +609,8 @@ struct OnboardingView: View {
     private var nameOK: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty }
     private let lastPage = 3
     @State private var remind = true
+    @State private var notifDenied = false
+    @State private var asking = false
     @State private var bump = 0
     @State private var shakes = 0
 
@@ -790,6 +792,26 @@ struct OnboardingView: View {
             }
             .padding(16)
             .cartoonCard(radius: 20)
+            if notifDenied && remind {
+                // Said "Don't Allow": tell them plainly, and how to fix it, instead of failing silently.
+                VStack(spacing: 8) {
+                    Text("Notifications are off for Blobby, so the nudge can't show. Your habit is saved either way.")
+                        .font(.cartoon(14, .semibold))
+                        .foregroundStyle(Ink.text.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Turn on in Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .font(.cartoon(15, .bold))
+                    .foregroundStyle(HabitColor.grape.tone)
+                    .frame(minHeight: 44)
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .cartoonCard(radius: 18, fill: HabitColor.sunny.light)
+                .transition(.scale.combined(with: .opacity))
+            }
             Spacer()
         }
         .padding(.horizontal, 28)
@@ -799,6 +821,15 @@ struct OnboardingView: View {
         if page == 1 { Profile.save(name: name, kind: buddyKind, color: buddyColor) }
         if page < lastPage {
             withAnimation { page += 1 }
+        } else if remind && picked != nil && !notifDenied && LaunchOptions.demo == nil {
+            // Ask now, while the benefit is on screen; if refused, stay and explain once.
+            guard !asking else { return }
+            asking = true
+            Task {
+                let ok = await Reminders.shared.requestPermission()
+                asking = false
+                if ok { finish() } else { withAnimation(.spring) { notifDenied = true } }
+            }
         } else {
             finish()
         }

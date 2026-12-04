@@ -258,6 +258,17 @@ struct HomeView: View {
             }
         }
         .overlay {
+            if let cb = store.comeback, let h = store.habit(cb.habitID), !showingOnboarding, !askName {
+                ComebackPopup(habit: h, lostRun: cb.lostRun, others: cb.others,
+                              onLogToday: {
+                                  withAnimation(.spring) { store.comeback = nil }
+                                  path = [h.id]
+                              },
+                              onClose: { withAnimation(.spring) { store.comeback = nil } })
+                    .transition(.opacity)
+            }
+        }
+        .overlay {
             if let lu = levelUp {
                 LevelUpPopup(habit: lu.habit, accessory: lu.accessory) {
                     withAnimation(.spring) { levelUp = nil }
@@ -323,6 +334,7 @@ struct HomeView: View {
             } else if LaunchOptions.demo == nil && WeeklyRecap.isDue && !store.habits.isEmpty {
                 showingRecap = true
             }
+            if !showingOnboarding && !showingRecap { store.checkComeback() }
             if let i = LaunchOptions.editHabitIndex, store.habits.indices.contains(i) {
                 editingHabit = store.habits[i]
             }

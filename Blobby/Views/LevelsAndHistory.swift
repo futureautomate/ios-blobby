@@ -137,6 +137,87 @@ struct LevelUpPopup: View {
     }
 }
 
+/// Shown the first time the app opens after a missed day ended a streak.
+/// A missed day is where people quit habit apps, so the buddy stays kind: nothing earned is lost,
+/// the best run is remembered, and today's step is one tap away.
+struct ComebackPopup: View {
+    let habit: Habit
+    let lostRun: Int
+    let others: Int
+    let onLogToday: () -> Void
+    let onClose: () -> Void
+
+    @State private var shown = false
+    @State private var bump = 0
+
+    private var keptLine: String {
+        let gear = habit.unlocked
+        if gear.isEmpty {
+            return "Your best run of \(habit.bestStreak) days stays in your history. Today is day 1 of the next one."
+        }
+        let names = gear.map { "\($0.emoji) \($0.title.lowercased())" }.joined(separator: ", ")
+        return "\(habit.kind.title) keeps the \(names). Best run: \(habit.bestStreak) days. Today is day 1 of the next one."
+    }
+
+    var body: some View {
+        ZStack {
+            Ink.color.opacity(shown ? 0.4 : 0)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+
+            VStack(spacing: 10) {
+                BlobMascot(progress: 0.45, color: habit.color, kind: habit.kind, size: 140, bump: bump,
+                           sticker: habit.emoji, accessories: habit.unlocked)
+                    .allowsHitTesting(false)
+                    .padding(.top, 30)   // room for a hat or crown
+                Text("Missed a day? No stress.")
+                    .font(.cartoon(22))
+                    .foregroundStyle(Ink.text)
+                    .multilineTextAlignment(.center)
+                Text("Your \(lostRun)-day \(habit.name) run took a break.")
+                    .font(.cartoon(16, .semibold))
+                    .foregroundStyle(Ink.text.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                Text(keptLine)
+                    .font(.cartoon(14, .medium))
+                    .foregroundStyle(Ink.text.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if others > 0 {
+                    Text(others == 1 ? "1 other buddy is waiting for you too." : "\(others) other buddies are waiting for you too.")
+                        .font(.cartoon(13, .semibold))
+                        .foregroundStyle(Ink.text.opacity(0.5))
+                }
+                Button(action: onLogToday) {
+                    Text("Start again today")
+                        .font(.cartoon(19))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                }
+                .cartoonCard(radius: 18, fill: habit.color.main)
+                .buttonStyle(BouncyButtonStyle())
+                .padding(.top, 6)
+                Button("Later", action: onClose)
+                    .font(.cartoon(15, .semibold))
+                    .foregroundStyle(Ink.text.opacity(0.55))
+                    .frame(minHeight: 44)
+            }
+            .padding(22)
+            .cartoonCard(radius: 30, fill: habit.color.light)
+            .padding(.horizontal, 30)
+            .scaleEffect(shown ? 1 : 0.6)
+            .opacity(shown ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { shown = true }
+            bump += 1
+            SoundFX.shared.play(.chime)
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}
+
 // MARK: - History calendar
 
 /// Month grid of daily progress rings plus all-time stats.

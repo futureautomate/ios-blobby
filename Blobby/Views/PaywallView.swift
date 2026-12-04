@@ -43,13 +43,22 @@ struct PaywallView: View {
                     .accessibilityHidden(true)
 
                     VStack(spacing: 8) {
+                        if !purchases.isUnlocked {
+                            Text(Purchases.spotsUsed(store.habits.count))
+                                .font(.cartoon(13, .bold))
+                                .foregroundStyle(Ink.text)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 5)
+                                .background(Capsule().fill(HabitColor.sunny.light))
+                                .overlay(Capsule().stroke(Ink.color, lineWidth: 2))
+                        }
                         Text(purchases.isUnlocked ? "You've got Blobby Unlimited" : "Room for more buddies?")
                             .font(.cartoon(28))
                             .foregroundStyle(Ink.text)
                             .multilineTextAlignment(.center)
                         Text(purchases.isUnlocked
                              ? "Thank you! Add as many habits as you like."
-                             : "Free Blobby keeps \(Purchases.freeHabitLimit) habits. Unlock unlimited habits with one payment.")
+                             : "Free Blobby has \(Purchases.freeHabitLimit) buddy spots. Unlock unlimited buddies with one payment.")
                             .font(.cartoon(16, .semibold))
                             .foregroundStyle(Ink.text.opacity(0.65))
                             .multilineTextAlignment(.center)
