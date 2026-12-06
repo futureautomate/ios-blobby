@@ -5,7 +5,7 @@ import SwiftUI
 /// but shows progress its own way:
 /// - Droplet / Apple / Blobby: fill with liquid, bubbles rise
 /// - Sprout: a plant grows out of its pot, leaves pop, a flower blooms at 100%
-/// - Sunny: rays grow and spin, glow gets stronger
+/// - Sunny: rays grow (steady spin), glow gets stronger
 /// - Flame: grows taller and brighter, flickers
 struct BlobMascot: View {
     var progress: Double
@@ -348,7 +348,10 @@ private struct SunCharacter: View {
         let core = size * 0.56
         let rayLen = size * (0.06 + 0.11 * p)
         let done = progress >= 0.999 || celebrate
-        let spin = Angle.radians(t * (done ? 0.9 : 0.25))
+        // One steady speed. A speed that switched with `done` made the angle jump by t*0.65 rad
+        // (t is seconds since 2001), and the check-in spring animated that jump: the rays spun
+        // for seconds after every check-in or undo. "Done" now shows through longer rays, glow and pulse.
+        let spin = Angle.radians(t * 0.35)
         let pulse = done ? 1.0 + 0.06 * CGFloat(sin(t * 4.0)) : 1.0
 
         ZStack {
