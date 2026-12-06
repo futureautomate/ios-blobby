@@ -18,6 +18,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+[id]{scroll-margin-top:76px}
 body{margin:0;background:var(--paper);color:var(--ink);
   font:18px/1.6 ui-rounded,"SF Pro Rounded",-apple-system,"Nunito","Segoe UI",system-ui,sans-serif;overflow-x:hidden}
 a{color:inherit}
@@ -29,10 +30,24 @@ h3{font-size:23px}
 p{margin:.6em 0}
 .muted{opacity:.65}
 
-/* nav */
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-nav .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;text-decoration:none}
-nav .brand img{width:40px;height:40px;border-radius:11px;border:2.5px solid var(--ink)}
+/* nav: big brand at the top of the page, shrinks into a slim sticky bar once you scroll */
+.topbar{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:3px solid transparent;
+  transition:border-color .25s,box-shadow .25s}
+.topbar.small{border-bottom-color:var(--ink);box-shadow:0 4px 0 rgba(33,33,51,.08)}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;transition:padding .3s ease}
+nav .brand{display:flex;align-items:center;gap:14px;font-weight:900;font-size:40px;letter-spacing:-.5px;
+  text-decoration:none;transition:font-size .3s ease,gap .3s ease}
+nav .brand img{width:76px;height:76px;border-radius:20px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);
+  transition:width .3s ease,height .3s ease,border-radius .3s ease,box-shadow .3s ease}
+.topbar.small nav{padding:10px 0}
+.topbar.small nav .brand{font-size:24px;gap:10px}
+.topbar.small nav .brand img{width:42px;height:42px;border-radius:12px;box-shadow:0 2px 0 var(--ink)}
+@media (max-width:520px){
+  nav .brand{font-size:30px}
+  nav .brand img{width:58px;height:58px;border-radius:16px}
+  .topbar.small nav .links{display:none}   /* keep the sticky bar slim on phones */
+}
+@media (prefers-reduced-motion:reduce){nav,nav .brand,nav .brand img,.topbar{transition:none}}
 nav .links a{margin-left:20px;font-weight:800;text-decoration:none;opacity:.75}
 nav .links a:hover{opacity:1}
 
@@ -131,12 +146,12 @@ footer a{margin:0 10px;font-weight:800}
 </head>
 <body>
 
-<div class="wrap">
+<div class="topbar" id="topbar"><div class="wrap">
   <nav>
     <a class="brand" href="./"><img src="img/icon.png" alt="">Blobby</a>
     <div class="links"><a href="#buddies">Buddies</a><a href="#types">Habits</a><a href="#features">Features</a><a href="privacy.html">Privacy</a><a href="support.html">Support</a></div>
   </nav>
-</div>
+</div></div>
 
 <header class="hero">
   <span class="bubble" style="width:340px;height:340px;background:var(--sun-l);left:-120px;top:60px"></span>
@@ -289,5 +304,17 @@ footer a{margin:0 10px;font-weight:800}
   <p>© 2026 Blobby</p>
 </footer>
 
+<script>
+// Shrink the brand once the page has scrolled a little (hysteresis so it doesn't flicker at the edge).
+(function(){
+  var bar=document.getElementById('topbar'), small=false;
+  function update(){
+    var y=window.scrollY;
+    if(!small && y>60){small=true;bar.classList.add('small');}
+    else if(small && y<20){small=false;bar.classList.remove('small');}
+  }
+  window.addEventListener('scroll',update,{passive:true}); update();
+})();
+</script>
 </body>
 </html>
