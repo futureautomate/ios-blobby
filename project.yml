@@ -7,7 +7,7 @@ options:
     iOS: "17.0"
 settings:
   base:
-    MARKETING_VERSION: "0.14.1"
+    MARKETING_VERSION: "0.15.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
 targets:
@@ -17,9 +17,16 @@ targets:
     sources: [Blobby]
     scheme:
       testTargets: [BlobbyTests]
+    dependencies:
+      - target: BlobbyWidget          # embeds the Home-screen widget extension in the app
+    entitlements:
+      path: Blobby/Blobby.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.futureautomate.blobby]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.futureautomate.blobby
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"   # Simulator runs without an Apple ID / team
         GENERATE_INFOPLIST_FILE: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_CFBundleDisplayName: Blobby
@@ -40,7 +47,35 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.futureautomate.blobby.tests
 
-# Widget extension parked: Sideloadly + a free Apple ID strips App Groups, so the widget
-# can't read the app's data. The code is kept in BlobbyWidget/ and Blobby/Shared/.
-# To re-enable (Mac/Xcode or paid account): restore the BlobbyWidget target, the app's
-# `dependencies: [target: BlobbyWidget]` and the App Group entitlements (see git history, v0.6.1).
+  # Home-screen widget (small / medium / large, + and check-in buttons that log without opening the app).
+  # Shares the habits file with the app through the App Group. Works in the Simulator and with a real
+  # signing team (TestFlight/App Store). Sideloadly + a free Apple ID strips App Groups: there the widget
+  # installs but can't see the habits (the app keeps working from its own Documents folder).
+  BlobbyWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - BlobbyWidget
+      - Blobby/Shared
+      - Blobby/Model/Habit.swift
+      - Blobby/App/Theme.swift
+      - Blobby/Mascot
+    info:
+      path: BlobbyWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Blobby
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: BlobbyWidget/BlobbyWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.futureautomate.blobby]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.futureautomate.blobby.widget
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"

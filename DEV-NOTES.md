@@ -60,7 +60,7 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 
 ## Parked
 
-- **Home-screen widget**: code in `BlobbyWidget/` + `Blobby/Shared/`. Parked because Sideloadly strips App Groups.
+- **Home-screen widget** (v0.15.0, re-enabled): `BlobbyWidget/` + `Blobby/Shared/`. Small/medium/large; + logs a step, ✓ checks in (same rules as the app: never too early, late noted), 🕒 while a check-in window is closed; shows only today's scheduled habits; refreshes hourly + at midnight + on every log. Works in the Xcode Simulator and with real signing (TestFlight). Sideloadly strips App Groups, so on a sideloaded phone the widget installs but can't see habits. `AppAppearance` moved to its own app-only file (UIApplication.shared isn't allowed in extensions).
   Re-enable with a Mac or the paid account (see the comment in `project.yml`, git history v0.6.1).
 - **Apple Health, iCloud sync**: need the paid account.
 - **iPad layout**: next after the iPhone version settles.
@@ -97,10 +97,11 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 - v0.13.2: reminder/deadline quick-time chips set the wheel straight to that time (an animated wheel was scrolling and saving in-between times, ending at e.g. 4:56 AM).
 - v0.13.3: "Pretend Unlimited is bought" + sample-data tools compile only into sideload test builds (CI flag BLOBBY_DEV); TestFlight/App Store builds can't unlock for free.
 - v0.14.0 ("premium states" pass, from Tim Gabe's Psychology of Premium Apps): kind "Missed a day? No stress." popup once a day after a missed day ends a 2+ day run (accessories + best run kept, "Start again today" opens the habit); one free-limit wording everywhere ("X of 3 free buddy spots used" badge on paywall + Settings, "buddy spots" in restore); onboarding explains when notifications are refused; clearer bad-backup message.
+- v0.15.0: widget back on (see Home-screen widget above) for Simulator testing on the Mac and for TestFlight.
 - v0.14.1: Sunny's rays no longer spin wildly for seconds after a check-in/undo (spin speed switched with "done", so the angle jumped by t*0.65 rad and the spring animated it). Steady speed now; checked every other character: none have a state-dependent rate.
 
 ## App Review pre-flight (reviewer spends ~90 s)
-- Every button does something; no "coming soon" (widget stays off until it works).
+- Every button does something; no "coming soon". Widget: confirm on TestFlight that it shows real habits (App Group registered for both bundle IDs) before submitting.
 - No login, so no demo account, Sign in with Apple or account deletion needed. Say so in Review Notes.
 - IAP: product created + attached to the version, price loads on the paywall, Restore works. Review Notes: "Free plan has 3 habits; tap + for a 4th to see the one-time unlock."
 - Permissions: only notifications, asked when the user turns a reminder on (never at launch).

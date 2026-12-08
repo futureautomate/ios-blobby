@@ -18,9 +18,12 @@ struct HabitProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HabitEntry>) -> Void) {
         let entry = HabitEntry(date: Date(), habits: HabitFile.load())
-        // Refresh at midnight so a new day starts empty. Logging also refreshes it immediately.
-        let tomorrow = Calendar.current.startOfDay(for: Date().addingTimeInterval(24 * 60 * 60))
-        completion(Timeline(entries: [entry], policy: .after(tomorrow)))
+        // Refresh at the next hour (check-in windows open, deadlines pass) and at midnight for a fresh day.
+        // Logging from the app or the widget refreshes it immediately.
+        let cal = Calendar.current
+        let tomorrow = cal.startOfDay(for: Date().addingTimeInterval(24 * 60 * 60))
+        let nextHour = cal.nextDate(after: Date(), matching: DateComponents(minute: 0), matchingPolicy: .nextTime) ?? tomorrow
+        completion(Timeline(entries: [entry], policy: .after(min(nextHour, tomorrow))))
     }
 
     /// Shown in the widget gallery before the user has any habits.
@@ -39,7 +42,7 @@ struct BlobbyWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HabitProvider()) { entry in
-            BlobbyWidgetView(habits: entry.habits)
+            BlobbyWidgetView(allHabits: entry.habits)
                 .containerBackground(Paper.color, for: .widget)
         }
         .configurationDisplayName("Blobby")

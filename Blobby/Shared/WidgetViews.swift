@@ -4,7 +4,9 @@ import AppIntents
 
 /// Widget layouts. Shared by the widget extension and the in-app "Widget preview".
 struct BlobbyWidgetView: View {
-    let habits: [Habit]
+    /// All habits; the widget shows only the ones on today's schedule (not resting or paused).
+    let allHabits: [Habit]
+    private var habits: [Habit] { allHabits.filter { $0.isScheduled() } }
     /// Pass a family explicitly in the in-app preview; the widget reads it from the environment.
     var family: WidgetFamily? = nil
     @Environment(\.widgetFamily) private var envFamily
@@ -13,7 +15,7 @@ struct BlobbyWidgetView: View {
 
     /// Unfinished habits first, so the widget shows what still needs doing.
     private var ordered: [Habit] {
-        habits.filter { !$0.isDone() } + habits.filter { $0.isDone() }
+        habits.filter { !$0.goodToday } + habits.filter { $0.goodToday }
     }
 
     var body: some View {
@@ -44,12 +46,12 @@ struct BlobbyWidgetView: View {
                 .font(.cartoon(15))
                 .foregroundStyle(Ink.color)
                 .lineLimit(1)
-            Text("\(h.amount().clean) / \(h.goal.clean) \(h.unit)")
+            Text(h.widgetStatus)
                 .font(.cartoon(11, .semibold))
                 .foregroundStyle(Ink.color.opacity(0.6))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            ProgressPill(progress: h.progress(), color: h.color, height: 8)
+            ProgressPill(progress: h.barProgress, color: h.color, height: 8)
                 .padding(.top, 3)
         }
     }
@@ -70,11 +72,11 @@ struct BlobbyWidgetView: View {
                         .font(.cartoon(12))
                         .foregroundStyle(Ink.color)
                         .lineLimit(1)
-                    Text("\(h.amount().clean)/\(h.goal.clean)")
+                    Text(h.widgetStatus)
                         .font(.cartoon(10, .semibold))
                         .foregroundStyle(Ink.color.opacity(0.6))
                         .lineLimit(1)
-                    ProgressPill(progress: h.progress(), color: h.color, height: 6)
+                    ProgressPill(progress: h.barProgress, color: h.color, height: 6)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -89,7 +91,7 @@ struct BlobbyWidgetView: View {
     // MARK: Large: header + up to five rows
 
     private var large: some View {
-        let done = habits.filter { $0.isDone() }.count
+        let done = habits.filter { $0.goodToday }.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Today")
@@ -110,12 +112,12 @@ struct BlobbyWidgetView: View {
                                 .foregroundStyle(Ink.color)
                                 .lineLimit(1)
                             Spacer(minLength: 4)
-                            Text("\(h.amount().clean) / \(h.goal.clean) \(h.unit)")
+                            Text(h.widgetStatus)
                                 .font(.cartoon(10, .semibold))
                                 .foregroundStyle(Ink.color.opacity(0.55))
                                 .lineLimit(1)
                         }
-                        ProgressPill(progress: h.progress(), color: h.color, height: 7)
+                        ProgressPill(progress: h.barProgress, color: h.color, height: 7)
                     }
                     logButton(h, diameter: 30)
                 }
@@ -127,7 +129,7 @@ struct BlobbyWidgetView: View {
     private var empty: some View {
         VStack(spacing: 6) {
             BlobMascot(progress: 0.3, color: .ocean, kind: .drop, size: 64, animated: false)
-            Text("Add a habit in Blobby")
+            Text(allHabits.isEmpty ? "Add a habit in Blobby" : "Rest day! Nothing due today.")
                 .font(.cartoon(13, .bold))
                 .foregroundStyle(Ink.color)
                 .multilineTextAlignment(.center)
@@ -143,16 +145,40 @@ struct BlobbyWidgetView: View {
     }
 
     private func logButton(_ h: Habit, diameter: CGFloat) -> some View {
-        Button(intent: LogHabitIntent(habitID: h.id)) {
-            Image(systemName: h.isDone() ? "checkmark" : "plus")
+        let action = h.widgetAction()
+        let icon: String = {
+            switch action {
+            case .add: return "plus"
+            case .checkIn, .done: return "checkmark"
+            case .tooEarly: return "clock"
+            }
+        }()
+        let fill: Color = {
+            switch action {
+            case .add, .checkIn: return h.color.main
+            case .done: return h.color.deep
+            case .tooEarly: return Ink.color.opacity(0.25)
+            }
+        }()
+        let label: String = {
+            switch action {
+            case .add: return "Log \(h.step.clean) \(h.unitLabel(for: h.step)) of \(h.name)"
+            case .checkIn: return "Check in \(h.name)"
+            case .done: return "\(h.name) done for today"
+            case .tooEarly: return "\(h.name) opens later"
+            }
+        }()
+        return Button(intent: LogHabitIntent(habitID: h.id)) {
+            Image(systemName: icon)
                 .font(.system(size: diameter * 0.42, weight: .black))
                 .foregroundStyle(.white)
                 .frame(width: diameter, height: diameter)
-                .background(Circle().fill(h.isDone() ? h.color.deep : h.color.main))
+                .background(Circle().fill(fill))
                 .overlay(Circle().stroke(Ink.color, lineWidth: 2.5))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Log \(h.step.clean) \(h.unitLabel(for: h.step)) of \(h.name)")
+        .disabled(action == .tooEarly)
+        .accessibilityLabel(label)
     }
 }
 
@@ -173,7 +199,7 @@ struct WidgetPreviewGallery: View {
     }
 
     private func frame(_ family: WidgetFamily, width: CGFloat, height: CGFloat) -> some View {
-        BlobbyWidgetView(habits: habits, family: family)
+        BlobbyWidgetView(allHabits: habits, family: family)
             .padding(16)
             .frame(width: width, height: height)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Paper.color))
