@@ -58,6 +58,19 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
   Health & Fitness · 4+ · promo codes for reviewers. Privacy label: Data Not Collected.
 - Account: individual Apple Developer account (seller = legal name). Steps in `../APP-STORE-PUBLISHING-INDIA.md`.
 
+## Launch checklist (Apple account approved 16 Dec 2026)
+Individual membership, renews 16 Dec 2027. Team ID `97KG976L34` (not secret: it's inside every signed app).
+Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–2c on the laptop.
+- [ ] Paid Apps Agreement: legal entity confirmed (Entered Address) → accept → bank → W-8BEN
+- [ ] Apply for the App Store Small Business Program (15% instead of 30%)
+- [ ] App Store Connect API: Request Access → team key, **Admin** role → Tejas adds GitHub secrets TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (never in chat)
+- [ ] Identifiers: App Group `group.com.futureautomate.blobby` → App IDs `com.futureautomate.blobby` and `com.futureautomate.blobby.widget`, both with that group
+- [ ] App Store Connect → New App (iOS, bundle `com.futureautomate.blobby`, SKU `blobby`, English (U.S.)); name per ASO notes
+- [ ] In-app purchase: Non-Consumable `com.futureautomate.blobby.unlimited`, $4.99, attached to version 1.0; decide Family Sharing
+- [ ] Run "Release to TestFlight" → install via TestFlight; check the paywall price loads and the widget shows real habits
+- [ ] Listing, screenshots (store-screenshots.yml), privacy answers, age rating, Review Notes, storefronts (EU off for now) → submit with "Manually release"
+- Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
+
 ## Parked
 
 - **Home-screen widget** (v0.15.0, re-enabled): `BlobbyWidget/` + `Blobby/Shared/`. Small/medium/large; + logs a step, ✓ checks in (same rules as the app: never too early, late noted), 🕒 while a check-in window is closed; shows only today's scheduled habits; refreshes hourly + at midnight + on every log. Works in the Xcode Simulator and with real signing (TestFlight). Sideloadly strips App Groups, so on a sideloaded phone the widget installs but can't see habits. `AppAppearance` moved to its own app-only file (UIApplication.shared isn't allowed in extensions).
