@@ -92,6 +92,9 @@ Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charge
 14. Large widget: 4 rows leave the bottom half empty; use bigger rows or show a small summary/buddy.
 15. Small widget shows a single habit; check it picks the most useful one (next not-done).
 
+16. Reminder notification works (arrived on time, tapping opens the habit), but the title is cut: "Droplet is thirsty! Time for drink…". Keep titles short (~30 chars), detail in the body.
+17. Habit detail: the "+250 ml · Drink water / Undo" toast sits on top of the "This week" dots, hiding them. Move it above the card or to the bottom edge.
+
 ## Parked
 
 - **Home-screen widget** (v0.15.0, re-enabled): `BlobbyWidget/` + `Blobby/Shared/`. Small/medium/large; + logs a step, ✓ checks in (same rules as the app: never too early, late noted), 🕒 while a check-in window is closed; shows only today's scheduled habits; refreshes hourly + at midnight + on every log. Works in the Xcode Simulator and with real signing (TestFlight). Sideloadly strips App Groups, so on a sideloaded phone the widget installs but can't see habits. `AppAppearance` moved to its own app-only file (UIApplication.shared isn't allowed in extensions).
