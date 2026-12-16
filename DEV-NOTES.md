@@ -87,6 +87,11 @@ Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charge
 10. Greeting "Hello, night owl, Tejas" has a double comma.
 11. Brown circle behind avatar/"Today" title muddies the header.
 
+12. Widget text nearly invisible in dark mode: `WidgetViews.swift` uses `Ink.color` (the outline ink, near-black at night) for names/values. Use `Ink.text` (moon-cream at night). Widget works otherwise: shows habits, + logs (water 1,250 → 1,500), ✓ shows done.
+13. Medium widget shows 3 of 4 habits with no hint that more exist; show "+1 more" or fit 4.
+14. Large widget: 4 rows leave the bottom half empty; use bigger rows or show a small summary/buddy.
+15. Small widget shows a single habit; check it picks the most useful one (next not-done).
+
 ## Parked
 
 - **Home-screen widget** (v0.15.0, re-enabled): `BlobbyWidget/` + `Blobby/Shared/`. Small/medium/large; + logs a step, ✓ checks in (same rules as the app: never too early, late noted), 🕒 while a check-in window is closed; shows only today's scheduled habits; refreshes hourly + at midnight + on every log. Works in the Xcode Simulator and with real signing (TestFlight). Sideloadly strips App Groups, so on a sideloaded phone the widget installs but can't see habits. `AppAppearance` moved to its own app-only file (UIApplication.shared isn't allowed in extensions).
