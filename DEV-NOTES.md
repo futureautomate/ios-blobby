@@ -71,6 +71,22 @@ Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–
 - [ ] Listing, screenshots (store-screenshots.yml), privacy answers, age rating, Review Notes, storefronts (EU off for now) → submit with "Manually release"
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
 
+## Fix list from TestFlight build 2 (16 Dec 2026) — fix all together, then re-upload
+
+Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charged", then "You've got Blobby Unlimited"; Settings shows Unlimited.
+
+1. Onboarding "Your buddy" row: buddies are cut at the screen edges (row scrolls, half avatars show). Make it fit or wrap (2 rows), no clipping.
+2. Onboarding "Pick your first habit": the mascot at the top is clipped (top half off-screen).
+3. Paywall button says "Unlock for $4.99" but Apple's sheet charged ₹299. Check `Product.displayPrice` storefront in TestFlight (may be a sandbox quirk); the button must match the sheet.
+4. Reports (Week/Month): with habits logged today it still says "— of all habits done" and "Add a habit to start your first week", rows say "Nothing due". Today/new habits should count.
+5. Add habit: a reminder can be set after the check-in deadline (Wake up early: reminder 07:00, deadline 6:45 AM). Warn or snap the reminder before the deadline.
+6. Home card title wraps ("Wake / up early") when the reminder chip is shown. Keep the title on one line (shrink/hide chip).
+7. Paused row text "streak kept at 0" reads oddly; say "streak kept" or hide when 0.
+8. Background brown circles look like stains on the dark theme; make them a soft glow.
+9. "Deadline passed today" after midnight for bedtime habits; say "Missed last night".
+10. Greeting "Hello, night owl, Tejas" has a double comma.
+11. Brown circle behind avatar/"Today" title muddies the header.
+
 ## Parked
 
 - **Home-screen widget** (v0.15.0, re-enabled): `BlobbyWidget/` + `Blobby/Shared/`. Small/medium/large; + logs a step, ✓ checks in (same rules as the app: never too early, late noted), 🕒 while a check-in window is closed; shows only today's scheduled habits; refreshes hourly + at midnight + on every log. Works in the Xcode Simulator and with real signing (TestFlight). Sideloadly strips App Groups, so on a sideloaded phone the widget installs but can't see habits. `AppAppearance` moved to its own app-only file (UIApplication.shared isn't allowed in extensions).
