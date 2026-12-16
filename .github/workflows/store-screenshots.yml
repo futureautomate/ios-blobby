@@ -46,6 +46,11 @@ jobs:
           # clean store look: hide the first-run tip pill
           xcrun simctl spawn "$UDID" defaults write "$BUNDLE_ID" tipLongPressSeen -bool YES
           mkdir -p store
+          # The app's greeting follows the clock, so pick a time zone where it's ~5 AM right now:
+          # "Good morning, Tejas" on every store image (not "Up late?" from a UTC-night run).
+          h=$(date -u +%H); off=$(( (5 - 10#$h + 24) % 24 )); [ $off -gt 12 ] && off=$((off - 24))
+          if [ $off -ge 0 ]; then export SIMCTL_CHILD_TZ="Etc/GMT-$off"; else export SIMCTL_CHILD_TZ="Etc/GMT+$((-off))"; fi
+          echo "App time zone: $SIMCTL_CHILD_TZ"
           shot () { name=$1; shift
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" 2>/dev/null || true
             xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@"; sleep 6
