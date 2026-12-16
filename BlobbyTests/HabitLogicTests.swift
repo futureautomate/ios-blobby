@@ -175,6 +175,21 @@ final class HabitLogicTests: XCTestCase {
         XCTAssertTrue(cal.isDate(h.checkInDay(for: time(0, 22, 30)), inSameDayAs: day(0)))
     }
 
+    func testBedtimeCountdownAfterMidnightSaysMissedLastNight() {
+        let sleep = Habit(name: "Sleep by 11", emoji: "🌙", color: .grape, goal: 1, unit: "days", step: 1,
+                          type: .checkIn, deadlineHour: 23, deadlineMinute: 0)
+        XCTAssertEqual(sleep.countdownText(now: time(0, 1, 58)), "Missed last night")
+        let wake = Habit(name: "Wake up early", emoji: "🌅", color: .sunny, goal: 1, unit: "days", step: 1,
+                         type: .checkIn, deadlineHour: 6, deadlineMinute: 45)
+        XCTAssertEqual(wake.countdownText(now: time(0, 8, 0)), "Deadline passed today")
+    }
+
+    func testNightGreetingHasOneComma() {
+        let late = Calendar.current.date(bySettingHour: 1, minute: 58, second: 0, of: Date())!
+        XCTAssertEqual(Profile.greeting("Tejas", at: late), "Up late, Tejas?")
+        XCTAssertEqual(Profile.greeting("", at: late), "Hello, night owl")
+    }
+
     func testCheckInWindowCatchesTooEarlyTaps() {
         let bed = Habit(name: "Sleep by 11", emoji: "🌙", color: .grape, goal: 1, unit: "days", step: 1,
                         type: .checkIn, deadlineHour: 23, deadlineMinute: 0)

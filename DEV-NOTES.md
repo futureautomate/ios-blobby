@@ -10,7 +10,7 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 
 `-demo sample|empty` · `-open <i>` · `-celebrate` · `-autolog` · `-add` · `-edit` · `-editHabit <i>` · `-confirm <i>` ·
 `-settings` · `-history` · `-levelup` · `-recap` · `-month` · `-onboarding` · `-page <n>` · `-toast` · `-share` ·
-`-menu <i>` · `-more` · `-night` · `-askName`
+`-menu <i>` · `-more` · `-night` · `-askName` · `-widgets`
 
 ## Store and website
 
@@ -71,7 +71,7 @@ Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–
 - [ ] Listing, screenshots (store-screenshots.yml), privacy answers, age rating, Review Notes, storefronts (EU off for now) → submit with "Manually release"
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
 
-## Fix list from TestFlight build 2 (16 Dec 2026) — fix all together, then re-upload
+## Fix list from TestFlight build 2 (16 Dec 2026) — all fixed in v0.16.0 (re-test on build 3)
 
 Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charged", then "You've got Blobby Unlimited"; Settings shows Unlimited.
 
@@ -135,6 +135,7 @@ Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charge
 - v0.13.3: "Pretend Unlimited is bought" + sample-data tools compile only into sideload test builds (CI flag BLOBBY_DEV); TestFlight/App Store builds can't unlock for free.
 - v0.14.0 ("premium states" pass, from Tim Gabe's Psychology of Premium Apps): kind "Missed a day? No stress." popup once a day after a missed day ends a 2+ day run (accessories + best run kept, "Start again today" opens the habit); one free-limit wording everywhere ("X of 3 free buddy spots used" badge on paywall + Settings, "buddy spots" in restore); onboarding explains when notifications are refused; clearer bad-backup message.
 - v0.15.0: widget back on (see Home-screen widget above) for Simulator testing on the Mac and for TestFlight.
+- v0.16.0: TestFlight build-2 fix list (all 17): widget text colour + 4-up medium + filled large + actionable-first small; Reports "Day 1" state and "Due today" rows; onboarding buddy grid 3×2 and scrolling habit picker; paywall re-fetches price per storefront; reminder-after-deadline warning + auto 30 min before; one-line card titles; "Missed last night"; "Up late, Tejas?"; glow bubbles at night; short notification title + cheer subtitle; no Undo bar on the habit screen for step logs; paused text. CI shots o2/o3 onboarding, w1/w2 widgets (`-widgets`).
 - v0.14.1: Sunny's rays no longer spin wildly for seconds after a check-in/undo (spin speed switched with "done", so the angle jumped by t*0.65 rad and the spring animated it). Steady speed now; checked every other character: none have a state-dependent rate.
 
 ## App Review pre-flight (reviewer spends ~90 s)

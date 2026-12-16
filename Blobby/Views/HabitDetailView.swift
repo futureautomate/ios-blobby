@@ -385,6 +385,9 @@ struct HabitDetailView: View {
         withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
             store.logStep(habitID)
         }
+        // On this screen the big number and the − button already show and undo the step;
+        // the bottom "+250 ml / Undo" bar only covered the This week dots.
+        if habit.type != .checkIn { store.lastLog = nil }
         bump += 1
         labels.append(UUID())
         if wasDone || store.habit(habitID)?.isDone() != true {

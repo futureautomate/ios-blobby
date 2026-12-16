@@ -15,7 +15,11 @@ struct BlobbyWidgetView: View {
 
     /// Unfinished habits first, so the widget shows what still needs doing.
     private var ordered: [Habit] {
-        habits.filter { !$0.goodToday } + habits.filter { $0.goodToday }
+        let open = habits.filter { !$0.goodToday }
+        // Among unfinished ones, those you can log right now come before ones that open later.
+        return open.filter { $0.widgetAction() != .tooEarly }
+            + open.filter { $0.widgetAction() == .tooEarly }
+            + habits.filter { $0.goodToday }
     }
 
     var body: some View {
@@ -44,11 +48,11 @@ struct BlobbyWidgetView: View {
             Spacer(minLength: 0)
             Text(h.name)
                 .font(.cartoon(15))
-                .foregroundStyle(Ink.color)
+                .foregroundStyle(Ink.text)
                 .lineLimit(1)
             Text(h.widgetStatus)
                 .font(.cartoon(11, .semibold))
-                .foregroundStyle(Ink.color.opacity(0.6))
+                .foregroundStyle(Ink.text.opacity(0.7))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             ProgressPill(progress: h.barProgress, color: h.color, height: 8)
@@ -56,31 +60,46 @@ struct BlobbyWidgetView: View {
         }
     }
 
-    // MARK: Medium: three buddies side by side
+    // MARK: Medium: up to four buddies side by side
 
     private var medium: some View {
-        HStack(alignment: .top, spacing: 8) {
-            ForEach(Array(ordered.prefix(3))) { h in
+        let shown = habits.count > 4 ? 3 : min(habits.count, 4)
+        let mascotSize: CGFloat = shown == 4 ? 48 : 58
+        return HStack(alignment: .top, spacing: 8) {
+            ForEach(Array(ordered.prefix(shown))) { h in
                 VStack(spacing: 3) {
                     ZStack(alignment: .topTrailing) {
-                        mascot(h, size: 58)
+                        mascot(h, size: mascotSize)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 10)
                         logButton(h, diameter: 26)
                     }
                     Text(h.name)
                         .font(.cartoon(12))
-                        .foregroundStyle(Ink.color)
+                        .foregroundStyle(Ink.text)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text(h.widgetStatus)
                         .font(.cartoon(10, .semibold))
-                        .foregroundStyle(Ink.color.opacity(0.6))
+                        .foregroundStyle(Ink.text.opacity(0.7))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     ProgressPill(progress: h.barProgress, color: h.color, height: 6)
                 }
                 .frame(maxWidth: .infinity)
             }
-            if habits.count < 3 {
+            if habits.count > 4 {
+                // More habits than fit: say so instead of silently dropping them.
+                VStack(spacing: 4) {
+                    Text("+\(habits.count - 3)")
+                        .font(.cartoon(22))
+                        .foregroundStyle(Ink.text)
+                    Text("more")
+                        .font(.cartoon(11, .semibold))
+                        .foregroundStyle(Ink.text.opacity(0.7))
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if habits.count < 3 {
                 ForEach(0..<(3 - habits.count), id: \.self) { _ in
                     Color.clear.frame(maxWidth: .infinity)
                 }
@@ -88,41 +107,49 @@ struct BlobbyWidgetView: View {
         }
     }
 
-    // MARK: Large: header + up to five rows
+    // MARK: Large: header + up to six rows that share the height
 
     private var large: some View {
         let done = habits.filter { $0.goodToday }.count
-        return VStack(alignment: .leading, spacing: 8) {
+        let rows = Array(ordered.prefix(6))
+        let extra = habits.count - rows.count
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Today")
                     .font(.cartoon(22))
-                    .foregroundStyle(Ink.color)
+                    .foregroundStyle(Ink.text)
                 Spacer()
-                Text("\(done) of \(habits.count) done")
+                Text(extra > 0 ? "\(done) of \(habits.count) done · +\(extra) more" : "\(done) of \(habits.count) done")
                     .font(.cartoon(12, .bold))
-                    .foregroundStyle(Ink.color.opacity(0.6))
+                    .foregroundStyle(Ink.text.opacity(0.7))
             }
-            ForEach(Array(ordered.prefix(5))) { h in
-                HStack(spacing: 10) {
-                    mascot(h, size: 44)
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text(h.name)
-                                .font(.cartoon(14))
-                                .foregroundStyle(Ink.color)
-                                .lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text(h.widgetStatus)
-                                .font(.cartoon(10, .semibold))
-                                .foregroundStyle(Ink.color.opacity(0.55))
-                                .lineLimit(1)
+            // Rows split the space, so a few habits fill the widget instead of leaving a gap.
+            VStack(spacing: 4) {
+                ForEach(rows) { h in
+                    HStack(spacing: 10) {
+                        mascot(h, size: rows.count <= 4 ? 52 : 42)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(h.name)
+                                    .font(.cartoon(rows.count <= 4 ? 16 : 14))
+                                    .foregroundStyle(Ink.text)
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text(h.widgetStatus)
+                                    .font(.cartoon(11, .semibold))
+                                    .foregroundStyle(Ink.text.opacity(0.7))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            ProgressPill(progress: h.barProgress, color: h.color, height: rows.count <= 4 ? 9 : 7)
                         }
-                        ProgressPill(progress: h.barProgress, color: h.color, height: 7)
+                        logButton(h, diameter: rows.count <= 4 ? 34 : 30)
                     }
-                    logButton(h, diameter: 30)
+                    .frame(maxHeight: 76)
+                    .frame(maxHeight: .infinity)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxHeight: .infinity, alignment: .top)
         }
     }
 
@@ -131,7 +158,7 @@ struct BlobbyWidgetView: View {
             BlobMascot(progress: 0.3, color: .ocean, kind: .drop, size: 64, animated: false)
             Text(allHabits.isEmpty ? "Add a habit in Blobby" : "Rest day! Nothing due today.")
                 .font(.cartoon(13, .bold))
-                .foregroundStyle(Ink.color)
+                .foregroundStyle(Ink.text)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -157,7 +184,7 @@ struct BlobbyWidgetView: View {
             switch action {
             case .add, .checkIn: return h.color.main
             case .done: return h.color.deep
-            case .tooEarly: return Ink.color.opacity(0.25)
+            case .tooEarly: return Ink.text.opacity(0.3)
             }
         }()
         let label: String = {

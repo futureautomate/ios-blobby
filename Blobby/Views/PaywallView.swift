@@ -121,7 +121,7 @@ struct PaywallView: View {
             }
         }
         .appAppearance()
-        .task { await purchases.load() }
+        .task { await purchases.load(force: true) }
         .onChange(of: purchases.isUnlocked) { _, unlocked in
             if unlocked {
                 SoundFX.shared.play(.fanfare)

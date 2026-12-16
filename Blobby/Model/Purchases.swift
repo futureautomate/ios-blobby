@@ -14,6 +14,7 @@ final class Purchases: ObservableObject {
     @Published var message: String?
 
     private var updates: Task<Void, Never>?
+    private var storefrontUpdates: Task<Void, Never>?
     private let cacheKey = "unlimitedUnlocked"
     private let devKey = "devUnlocked"
 
@@ -42,6 +43,11 @@ final class Purchases: ObservableObject {
                 await self?.refresh()
             }
         }
+        // The price must match the country of the Apple ID (₹299 in India, $4.99 in the US).
+        // Re-fetch when the App Store country changes so the button never shows a stale currency.
+        storefrontUpdates = Task { [weak self] in
+            for await _ in Storefront.updates { await self?.load(force: true) }
+        }
         Task { await load() }
     }
 
@@ -51,9 +57,12 @@ final class Purchases: ObservableObject {
         isUnlocked || currentCount < Self.freeHabitLimit
     }
 
-    func load() async {
-        if product == nil {
-            product = try? await Product.products(for: [Self.productID]).first
+    /// Fetches the product (price in the current storefront's currency). The paywall calls this
+    /// with `force` each time it opens, so the price shown is the one Apple will charge.
+    func load(force: Bool = false) async {
+        if product == nil || force,
+           let fresh = try? await Product.products(for: [Self.productID]).first {
+            product = fresh
         }
         await refresh()
     }

@@ -591,6 +591,21 @@ struct AddHabitView: View {
                 Text("Skipped automatically on days you've already finished.")
                     .font(.cartoon(12, .semibold))
                     .foregroundStyle(Ink.text.opacity(0.5))
+                if reminderAfterDeadline {
+                    // A nudge after the deadline arrives too late to help.
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("This reminder comes after your \(deadline.formatted(date: .omitted, time: .shortened)) deadline, so it'll be too late to count.")
+                            .font(.cartoon(13, .bold))
+                            .foregroundStyle(HabitColor.coral.tone)
+                        Button("Remind me 30 min before") {
+                            let before = Calendar.current.date(byAdding: .minute, value: -30, to: deadline) ?? deadline
+                            var t = Transaction(); t.disablesAnimations = true
+                            withTransaction(t) { reminderTime = before; reminderWheelID += 1 }
+                        }
+                        .font(.cartoon(14, .bold))
+                        .foregroundStyle(Ink.text)
+                    }
+                }
             }
 
             if remind && notifDenied {
@@ -613,6 +628,12 @@ struct AddHabitView: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.75), value: remind)
         .onChange(of: remind) {
             guard remind else { return }
+            // Turning reminders on for a check-in with a deadline: start 30 min before it.
+            if reminderAfterDeadline {
+                let before = Calendar.current.date(byAdding: .minute, value: -30, to: deadline) ?? deadline
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { reminderTime = before; reminderWheelID += 1 }
+            }
             Task {
                 let ok = await Reminders.shared.requestPermission()
                 notifDenied = !ok
@@ -621,6 +642,18 @@ struct AddHabitView: View {
         .task {
             if remind { notifDenied = await Reminders.shared.isDenied() }
         }
+    }
+
+    /// Reminder set in the few hours just after a check-in deadline (e.g. deadline 6:45, nudge 7:00).
+    private var reminderAfterDeadline: Bool {
+        guard remind, type == .checkIn, useDeadline else { return false }
+        let cal = Calendar.current
+        let r = cal.dateComponents([.hour, .minute], from: reminderTime)
+        let d = cal.dateComponents([.hour, .minute], from: deadline)
+        let rm = (r.hour ?? 0) * 60 + (r.minute ?? 0)
+        let dm = (d.hour ?? 0) * 60 + (d.minute ?? 0)
+        let gap = (rm - dm + 1440) % 1440   // minutes after the deadline, wrapping past midnight
+        return gap > 0 && gap <= 8 * 60
     }
 
     private func quickTime(_ icon: String, _ hour: Int, _ minute: Int) -> some View {

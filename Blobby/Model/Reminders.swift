@@ -57,7 +57,8 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
                     guard let fire = cal.date(from: comps), fire > now else { continue }
 
                     let content = UNMutableNotificationContent()
-                    content.title = "\(habit.emoji) \(habit.kind.reminderTitle(habit: habit.name))"
+                    content.title = "\(habit.emoji) \(habit.name)"
+                    content.subtitle = habit.kind.reminderCheer
                     switch habit.type {
                     case .checkIn:
                         content.body = habit.deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }

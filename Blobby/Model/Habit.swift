@@ -422,11 +422,12 @@ struct Habit: Identifiable, Codable, Equatable, Hashable {
             return "Any time today"
         }
         // Bedtime habits: just after midnight still belongs to the previous evening's deadline.
-        if isNightDeadline && cal.component(.hour, from: now) < 4 {
+        let afterMidnight = isNightDeadline && cal.component(.hour, from: now) < 4
+        if afterMidnight {
             deadline = cal.date(byAdding: .day, value: -1, to: deadline) ?? deadline
         }
         let minutes = Int(deadline.timeIntervalSince(now) / 60)
-        if minutes < 0 { return "Deadline passed today" }
+        if minutes < 0 { return afterMidnight ? "Missed last night" : "Deadline passed today" }
         if minutes < 60 { return "⏰ \(max(minutes, 1))m left" }
         let hours = minutes / 60, rest = minutes % 60
         return rest == 0 ? "⏰ \(hours)h left" : "⏰ \(hours)h \(rest)m left"
@@ -569,14 +570,16 @@ enum MascotKind: String, Codable, CaseIterable, Identifiable, Hashable {
     }
 
     /// Reminder title in the character's voice.
-    func reminderTitle(habit name: String) -> String {
+    /// Short cheer shown as the notification's second line (the habit name is the title,
+    /// so nothing gets cut off: "💧 Drink water" / "Droplet is thirsty!").
+    var reminderCheer: String {
         switch self {
-        case .drop: return "Droplet is thirsty! Time for \(name.lowercased())"
-        case .apple: return "Apple is hungry — \(name.lowercased()) time"
-        case .sprout: return "Sprout wants to grow — \(name.lowercased()) time"
-        case .sun: return "Sunny saved you a calm moment — \(name.lowercased())"
-        case .flame: return "Keep Flame burning — \(name.lowercased()) time"
-        case .blob: return "Blobby is waiting — \(name.lowercased()) time"
+        case .drop: return "Droplet is thirsty!"
+        case .apple: return "Apple is hungry!"
+        case .sprout: return "Sprout wants to grow!"
+        case .sun: return "Sunny saved you a calm moment."
+        case .flame: return "Keep Flame burning!"
+        case .blob: return "Blobby is waiting!"
         }
     }
 

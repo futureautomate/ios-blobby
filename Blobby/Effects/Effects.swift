@@ -120,7 +120,7 @@ struct BackgroundBubbles: View {
                         let x = CGFloat(rand(i * 17)) * geo.size.width
                         let y = CGFloat(rand(i * 19)) * geo.size.height + CGFloat(sin(t * 0.4 + Double(i))) * 18
                         Circle()
-                            .fill(color.opacity(0.10 + rand(i) * 0.08))
+                            .fill(bubbleFill(i, diameter: d))
                             .frame(width: d, height: d)
                             .position(x: x, y: y)
                     }
@@ -140,5 +140,14 @@ struct BackgroundBubbles: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
+    }
+
+    /// Day: soft tinted discs. Night: a faint moonlit glow that fades to nothing at the edge.
+    /// (Flat sunny discs on the dark indigo looked like brown stains, worst behind the title.)
+    private func bubbleFill(_ i: Int, diameter d: CGFloat) -> AnyShapeStyle {
+        guard scheme == .dark else { return AnyShapeStyle(color.opacity(0.10 + rand(i) * 0.08)) }
+        let glow = Color(red: 0.62, green: 0.56, blue: 1.0)
+        return AnyShapeStyle(RadialGradient(colors: [glow.opacity(0.10 + rand(i) * 0.05), glow.opacity(0)],
+                                            center: .center, startRadius: 0, endRadius: d / 2))
     }
 }

@@ -33,6 +33,16 @@ struct BlobbyApp: App {
                 }
                 .appAppearance()   // Auto / Light / Night (Settings)
                 .onAppear { Reminders.shared.store = store }
+                .overlay {
+                    // CI screenshot of all three widget sizes with the demo habits.
+                    if LaunchOptions.showWidgets {
+                        ZStack {
+                            Color.black.ignoresSafeArea()
+                            WidgetPreviewGallery(habits: store.habits)
+                        }
+                        .appAppearance()
+                    }
+                }
         }
         .onChange(of: scenePhase) {
             // New day / habits done elsewhere: rebuild reminders whenever the app comes back.

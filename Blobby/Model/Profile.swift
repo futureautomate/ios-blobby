@@ -30,7 +30,7 @@ enum Profile {
         case 5..<12: hello = "Good morning"
         case 12..<17: hello = "Good afternoon"
         case 17..<22: hello = "Good evening"
-        default: hello = "Hello, night owl"
+        default: return name.isEmpty ? "Hello, night owl" : "Up late, \(name)?"
         }
         return name.isEmpty ? hello : "\(hello), \(name)"
     }
@@ -72,16 +72,17 @@ struct AboutYouForm: View {
             Text("Your buddy")
                 .font(.cartoon(14, .bold))
                 .foregroundStyle(Ink.text.opacity(0.55))
-            HStack(spacing: 6) {
+            // Two rows of three: one row of six was wider than small phones and got clipped.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                 ForEach(MascotKind.allCases) { k in
                     let selected = kind == k
                     Button {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) { kind = k }
                         SoundFX.shared.play(.pop, pitch: k.popPitch)
                     } label: {
-                        BlobMascot(progress: 0.6, color: color, kind: k, size: 40, animated: false)
+                        BlobMascot(progress: 0.6, color: color, kind: k, size: 46, animated: false)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 54)
+                            .frame(height: 62)
                             .cartoonCard(radius: 14, fill: selected ? color.light : Card.color)
                             .scaleEffect(selected ? 1.06 : 1)
                     }
@@ -90,6 +91,7 @@ struct AboutYouForm: View {
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
+            .padding(.horizontal, 4)   // room for the selected tile's grow + outline
             HStack(spacing: 12) {
                 ForEach(HabitColor.allCases) { c in
                     let selected = color == c

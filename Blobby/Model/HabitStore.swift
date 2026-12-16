@@ -282,6 +282,7 @@ enum LaunchOptions {
     static var night: Bool { args.contains("-night") }
     static var reportMonth: Bool { args.contains("-month") }
     static var askName: Bool { args.contains("-askName") }
+    static var showWidgets: Bool { args.contains("-widgets") }
     static var onboardingPage: Int { value("-page").flatMap { Int($0) } ?? 0 }
 }
 

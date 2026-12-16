@@ -321,10 +321,10 @@ struct WeeklyRecapView: View {
                 BlobMascot(progress: Double(percent) / 100, color: Profile.color, kind: Profile.kind, size: 80,
                            celebrate: offset == 0 && percent >= 75, animated: false)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(totalScheduled == 0 ? "–" : "\(percent)%")
+                    Text(totalScheduled == 0 ? (isFirstDays ? "Day 1" : "–") : "\(percent)%")
                         .font(.cartoon(46))
                         .foregroundStyle(Ink.text)
-                    Text("of all habits done")
+                    Text(totalScheduled == 0 && isFirstDays ? "your first week starts now" : "of all habits done")
                         .font(.cartoon(15, .semibold))
                         .foregroundStyle(Ink.text.opacity(0.7))
                 }
@@ -388,8 +388,14 @@ struct WeeklyRecapView: View {
         .cartoonCard(radius: 14, fill: Card.color)
     }
 
+    /// Latest period, habits exist, but nothing has counted yet (brand new, today not finished).
+    private var isFirstDays: Bool { offset == 0 && !stats.isEmpty }
+
     private var headline: String {
-        guard totalScheduled > 0 else { return offset == 0 ? "Add a habit to start your first week." : "No goals in this period." }
+        guard totalScheduled > 0 else {
+            if isFirstDays { return "Finish a habit today and it shows up here." }
+            return offset == 0 ? "Add a habit to start your first week." : "No goals in this period."
+        }
         let ratio = Double(totalDone) / Double(totalScheduled)
         let period = mode == .week ? "week" : "month"
         switch ratio {
@@ -419,7 +425,7 @@ struct WeeklyRecapView: View {
                     }
                     .fixedSize()   // never squeeze the day letters away
                 }
-                Text(scheduled == 0 ? "Nothing due" : "Total: \(h.formatTotal(amount))")
+                Text(rowNote(h, scheduled: scheduled, amount: amount))
                     .font(.cartoon(12, .bold))
                     .foregroundStyle(Ink.text.opacity(0.55))
             }
@@ -434,10 +440,17 @@ struct WeeklyRecapView: View {
                     .foregroundStyle(Ink.text.opacity(0.55))
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(scheduled == 0 ? "Nothing due" : "\(done) of \(scheduled) days done")
+            .accessibilityLabel(scheduled == 0 ? rowNote(h, scheduled: 0, amount: amount) : "\(done) of \(scheduled) days done")
         }
         .padding(14)
         .cartoonCard()
+    }
+
+    /// Line under a habit's name. Today's unfinished progress isn't a "day" yet, but it's not "nothing" either.
+    private func rowNote(_ h: Habit, scheduled: Int, amount: Double) -> String {
+        if scheduled > 0 || (amount > 0 && h.type != .checkIn) { return "Total: \(h.formatTotal(amount))" }
+        if offset == 0 && h.isScheduled() { return "Due today, not finished yet" }
+        return "Nothing due"
     }
 
     private func dayDot(_ h: Habit, offset: Int) -> some View {
@@ -727,12 +740,14 @@ struct OnboardingView: View {
     }
 
     private var pickHabit: some View {
-        VStack(spacing: 16) {
-            Spacer(minLength: 0)
+        // Scrolls, and the mascot is smaller: eight presets + a 120 pt buddy didn't fit
+        // and pushed the buddy off the top of the screen.
+        ScrollView(.vertical, showsIndicators: false) {
+        VStack(spacing: 14) {
             if let p = picked {
-                BlobMascot(progress: 0.5, color: p.color, kind: p.kind, size: 120, bump: bump, sticker: p.emoji)
+                BlobMascot(progress: 0.5, color: p.color, kind: p.kind, size: 92, bump: bump, sticker: p.emoji)
             } else {
-                BlobMascot(progress: 0.3, color: .ocean, kind: .blob, size: 120, bump: bump)
+                BlobMascot(progress: 0.3, color: .ocean, kind: .blob, size: 92, bump: bump)
             }
             Text("Pick your first habit")
                 .font(.cartoon(26))
@@ -758,16 +773,18 @@ struct OnboardingView: View {
                         }
                         .foregroundStyle(Ink.text)
                         .padding(.horizontal, 16)
-                        .frame(height: 50)
+                        .frame(height: 48)
                     }
                     .cartoonCard(radius: 16, fill: selected ? preset.color.light : Card.color)
                     .scaleEffect(selected ? 1.02 : 1)
                     .buttonStyle(BouncyButtonStyle())
                 }
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
+        }
     }
 
     private var reminder: some View {

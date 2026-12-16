@@ -376,7 +376,7 @@ struct HomeView: View {
                             Text(habit.name)
                                 .font(.cartoon(17))
                                 .foregroundStyle(Ink.text)
-                            Text("Paused · streak kept at \(habit.streak)")
+                            Text(habit.streak > 0 ? "Paused · \(habit.streak)-day streak kept" : "Paused")
                                 .font(.cartoon(12, .semibold))
                                 .foregroundStyle(Ink.text.opacity(0.5))
                         }
@@ -593,6 +593,34 @@ struct HabitCard: View {
     }
 
 
+    private var titleText: some View {
+        Text(habit.name)
+            .font(.cartoon(19))
+            .foregroundStyle(Ink.text)
+            .lineLimit(1)
+    }
+
+    @ViewBuilder private var chip: some View {
+        if !habit.isScheduled() {
+            Text("Rest day 😴")
+                .font(.cartoon(11, .bold))
+                .foregroundStyle(Ink.text.opacity(0.6))
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(Ink.color.opacity(0.08)))
+                .fixedSize()
+        } else if let time = habit.reminderText {
+            Label(time, systemImage: "bell.fill")
+                .font(.cartoon(11, .bold))
+                .foregroundStyle(habit.color.tone)
+                .labelStyle(.titleAndIcon)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(habit.color.light))
+                .fixedSize()
+        }
+    }
+
     var body: some View {
         HStack(spacing: 14) {
             HStack(spacing: 14) {
@@ -601,28 +629,14 @@ struct HabitCard: View {
                            accessories: Array(habit.unlocked.suffix(1)),   // newest only here; full outfit on its own screen
                            animated: !editing)          // hold still while arranging
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        Text(habit.name)
-                            .font(.cartoon(19))
-                            .foregroundStyle(Ink.text)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.8)
-                        if !habit.isScheduled() {
-                            Text("Rest day 😴")
-                                .font(.cartoon(11, .bold))
-                                .foregroundStyle(Ink.text.opacity(0.6))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Capsule().fill(Ink.color.opacity(0.08)))
-                        } else if let time = habit.reminderText {
-                            Label(time, systemImage: "bell.fill")
-                                .font(.cartoon(11, .bold))
-                                .foregroundStyle(habit.color.tone)
-                                .labelStyle(.titleAndIcon)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Capsule().fill(habit.color.light))
+                    // Title stays on one line: if the name + chip don't fit, the chip steps aside
+                    // instead of wrapping the name ("Wake / up early").
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            titleText.fixedSize()
+                            chip
                         }
+                        titleText.minimumScaleFactor(0.75)
                     }
                     Text(habit.statusText())
                         .font(.cartoon(14, .semibold))
