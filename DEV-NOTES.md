@@ -61,14 +61,20 @@ Animated cartoon habit tracker (SwiftUI, iPhone). Built from Windows with the pl
 ## Launch checklist (Apple account approved 16 Dec 2026)
 Individual membership, renews 16 Dec 2027. Team ID `97KG976L34` (not secret: it's inside every signed app).
 Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–2c on the laptop.
-- [ ] Paid Apps Agreement: legal entity confirmed (Entered Address) → accept → bank → W-8BEN
-- [ ] Apply for the App Store Small Business Program (15% instead of 30%)
-- [ ] App Store Connect API: Request Access → team key, **Admin** role → Tejas adds GitHub secrets TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (never in chat)
-- [ ] Identifiers: App Group `group.com.futureautomate.blobby` → App IDs `com.futureautomate.blobby` and `com.futureautomate.blobby.widget`, both with that group
-- [ ] App Store Connect → New App (iOS, bundle `com.futureautomate.blobby`, SKU `blobby`, English (U.S.)); name per ASO notes
-- [ ] In-app purchase: Non-Consumable `com.futureautomate.blobby.unlimited`, $4.99, attached to version 1.0; decide Family Sharing
-- [ ] Run "Release to TestFlight" → install via TestFlight; check the paywall price loads and the widget shows real habits
-- [ ] Listing, screenshots (store-screenshots.yml), privacy answers, age rating, Review Notes, storefronts (EU off for now) → submit with "Manually release"
+- [x] Paid Apps Agreement: legal entity (Entered Address) → bank (INR) → W-8BEN (Art. 7(1), 0%). Status "Processing" ~24 h
+- [x] Small Business Program applied (approval ~2 weeks)
+- [x] API key (team, Admin) + 4 GitHub secrets
+- [x] Identifiers: App Group, App IDs `com.futureautomate.blobby` + `.widget`, both linked to the group
+- [x] App record: "Blobby: Habit Tracker", Apple ID 6847789313, SKU `blobby`
+- [x] IAP "Blobby Unlimited" `com.futureautomate.blobby.unlimited`: non-consumable, US $4.99, **India fixed at ₹299** (no auto FX/tax adjust there), Family Sharing ON (paywall promises it), review screenshot + notes. Status "Prepare for Submission": goes in with the 1.0 submission (Add for Review on the IAP, then on the version)
+- [x] TestFlight: builds 2–5 uploaded by `release.yml`; **build 5 = 1.0 (submission build)**. Internal group "Me" (auto-distribute). External group "Friends": build 5 submitted to Beta App Review 16 Dec 10:54 IST (first review 12–48 h; later builds near-instant). Then Invite Testers → Create Public Link (limit ~50). Test Information filled (description, feedback email, privacy URL, review notes, no sign-in)
+- [x] Version page 1.0: promo text, description, keywords (96/100), support/marketing URLs, © 2026 Tejas Shah, 8 screenshots (6.3" slot, 1206×2622, from store-screenshots.yml resized; Apple scales to other iPhones), build 5, review notes + contact, sign-in off, **Manually release**
+- [x] App Information: subtitle "Cute buddies for daily habits", Health & Fitness / Productivity, Content Rights "no third-party content", **age rating 9+** (only "Health or Wellness Topics: Yes"; everything else none/no)
+- [x] App Privacy: policy URL, "Data Not Collected" published
+- [x] Pricing: Free. Availability 147 countries: **EU 27 off** (no DSA trader status) and **China mainland off** (needs security assessment + AIGC filing). Mac and Vision Pro availability **off** for v1 (untested). Public distribution
+- [ ] Friends test via public link → fix anything → submit: Add for Review on IAP, then on 1.0 → Submit
+- Known: ITMS-90725 warning (built with iOS 26.5 SDK; Xcode 27 SDK required from April 2027 → switch the workflow when the runner image has it). Support email still missing on support/privacy pages (GitHub issues only): add a dedicated address before launch
+- Next versions: 1.1 Apple Health steps → Siri/Shortcuts → 1.2 iCloud sync (conflict handling, test on 2 devices)
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
 
 ## Fix list from TestFlight build 2 (16 Dec 2026) — all fixed in v0.16.0 (re-test on build 3)
