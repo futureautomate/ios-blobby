@@ -632,8 +632,13 @@ struct StickerBadge: View {
     let size: CGFloat
 
     var body: some View {
+        // Drawn at a fixed 24 pt and scaled down: very small emoji (the 4-up widget's
+        // stickers are ~7 pt) sometimes didn't render on the Home Screen, so 🧘 blinked
+        // in and out every time the widget refreshed.
         Text(emoji)
-            .font(.system(size: size * 0.56))
+            .font(.system(size: 24))
+            .fixedSize()
+            .scaleEffect(size * 0.56 / 24)
             .frame(width: size, height: size)
             .background(Circle().fill(Card.color))
             .overlay(Circle().stroke(Ink.color, lineWidth: max(1.5, size * 0.08)))
