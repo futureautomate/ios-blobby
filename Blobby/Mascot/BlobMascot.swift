@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A habit's cartoon character. Every kind shares the same personality
 /// (blinks, smiles more as progress grows, squashes on tap, jumps when celebrating)
@@ -632,17 +633,45 @@ struct StickerBadge: View {
     let size: CGFloat
 
     var body: some View {
-        // Drawn at a fixed 24 pt and scaled down: very small emoji (the 4-up widget's
-        // stickers are ~7 pt) sometimes didn't render on the Home Screen, so 🧘 blinked
-        // in and out every time the widget refreshed.
-        Text(emoji)
-            .font(.system(size: 24))
-            .fixedSize()
-            .scaleEffect(size * 0.56 / 24)
-            .frame(width: size, height: size)
-            .background(Circle().fill(Card.color))
-            .overlay(Circle().stroke(Ink.color, lineWidth: max(1.5, size * 0.08)))
-            .shadow(color: Ink.color.opacity(0.25), radius: 0, x: 0, y: max(1, size * 0.06))
+        // The emoji is drawn into a bitmap once and shown as an image. As live text, small
+        // emoji like 🧘 sometimes didn't render in the Home Screen widget and blinked
+        // in and out on every refresh; an image always draws.
+        Group {
+            if let image = EmojiImage.image(for: emoji) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: size * 0.62, height: size * 0.62)
+            } else {
+                Text(emoji).font(.system(size: size * 0.56))
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Circle().fill(Card.color))
+        .overlay(Circle().stroke(Ink.color, lineWidth: max(1.5, size * 0.08)))
+        .shadow(color: Ink.color.opacity(0.25), radius: 0, x: 0, y: max(1, size * 0.06))
+    }
+}
+
+/// Renders an emoji to a small bitmap (cached), for places where live emoji text is unreliable.
+enum EmojiImage {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(for emoji: String) -> UIImage? {
+        guard !emoji.isEmpty else { return nil }
+        if let hit = cache.object(forKey: emoji as NSString) { return hit }
+        let side: CGFloat = 64
+        let font = UIFont.systemFont(ofSize: side * 0.82)
+        let text = emoji as NSString
+        let attrs: [NSAttributedString.Key: Any] = [.font: font]
+        let textSize = text.size(withAttributes: attrs)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            text.draw(at: CGPoint(x: (side - textSize.width) / 2, y: (side - textSize.height) / 2), withAttributes: attrs)
+        }
+        cache.setObject(image, forKey: emoji as NSString)
+        return image
     }
 }
 
