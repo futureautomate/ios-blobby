@@ -72,7 +72,9 @@ Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–
 - [x] App Information: subtitle "Cute buddies for daily habits", Health & Fitness / Productivity, Content Rights "no third-party content", **age rating 9+** (only "Health or Wellness Topics: Yes"; everything else none/no)
 - [x] App Privacy: policy URL, "Data Not Collected" published
 - [x] Pricing: Free. Availability 147 countries: **EU 27 off** (no DSA trader status) and **China mainland off** (needs security assessment + AIGC filing). Mac and Vision Pro availability **off** for v1 (untested). Public distribution
+- [x] Beta App Review approved build 5 (17 Dec 2026, ~23 h). Next: Friends → Testers → Create Public Link (limit 50) → test the link on own iPhone → share
 - [ ] Friends test via public link → fix anything → submit: Add for Review on IAP, then on 1.0 → Submit
+- Analytics: no SDK in 1.0 (label "Data Not Collected"). Use App Store Connect Analytics (downloads, conversion, opted-in retention/crash counts), Sales and Trends, TestFlight → Crashes/Feedback, Xcode Organizer → Crashes on the Mac. Revisit TelemetryDeck for funnels in 1.1+ (would change the label)
 - Known: ITMS-90725 warning (built with iOS 26.5 SDK; Xcode 27 SDK required from April 2027 → switch the workflow when the runner image has it). Support email still missing on support/privacy pages (GitHub issues only): add a dedicated address before launch
 - Next versions: 1.1 Apple Health steps → Siri/Shortcuts → 1.2 iCloud sync (conflict handling, test on 2 devices)
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
