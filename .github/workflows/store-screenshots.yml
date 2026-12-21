@@ -63,6 +63,9 @@ jobs:
           shot 06-share      -demo sample -share
           shot 07-night      -demo sample -night
           shot 08-night-water -demo sample -open 0 -night
+          shot 09-comeback   -demo sample -comeback
+          shot 10-widgets    -demo sample -widgets
+          shot 11-widgets-night -demo sample -widgets -night
           sips -g pixelWidth -g pixelHeight store/01-today.png
       - uses: actions/upload-artifact@v4
         with: { name: store-screenshots, path: store/, retention-days: 30 }
