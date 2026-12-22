@@ -77,6 +77,7 @@ Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–
 - Analytics: no SDK in 1.0 (label "Data Not Collected"). Use App Store Connect Analytics (downloads, conversion, opted-in retention/crash counts), Sales and Trends, TestFlight → Crashes/Feedback, Xcode Organizer → Crashes on the Mac. Revisit TelemetryDeck for funnels in 1.1+ (would change the label)
 - Known: ITMS-90725 warning (built with iOS 26.5 SDK; Xcode 27 SDK required from April 2027 → switch the workflow when the runner image has it). Support email futureautomate@gmail.com added to support + privacy pages (22 Dec).
 - 22 Dec pre-submit check: agreements, bank, tax Active; medical-device declaration = No; headline screenshots uploaded (tools/store-shots/build.py); TestFlight 0 crashes/feedback; Small Business Program: enrolment submitted (confirmation pending).
+- 23 Dec 00:28 IST: 1.0 (build 5) + Blobby Unlimited IAP submitted to App Review together (Waiting for Review). Manual release.
 - TestFlight after launch: keep it for future betas. Testers' TestFlight build expires 90 days after upload; installing the App Store version replaces it and keeps habit data, but the sandbox Unlimited unlock does not carry over (use promo/offer codes for testers).
 - Next versions: 1.1 Apple Health steps → Siri/Shortcuts → 1.2 iCloud sync (conflict handling, test on 2 devices)
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
