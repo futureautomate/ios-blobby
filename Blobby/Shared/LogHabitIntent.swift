@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import UserNotifications
 import WidgetKit
 
 /// The widget's button: logs without opening the app, following the same rules as the app.
@@ -20,6 +21,13 @@ struct LogHabitIntent: AppIntent {
         var habits = HabitFile.load()
         if let i = habits.firstIndex(where: { $0.id.uuidString == habitID }), habits[i].widgetLog() {
             HabitFile.save(habits)
+            // The app isn't running, so cancel today's reminder here once the habit is done.
+            let habit = habits[i]
+            let day = habit.type == .checkIn ? habit.checkInDay(for: Date()) : Date()
+            if habit.reminderNotNeeded(on: day) {
+                UNUserNotificationCenter.current()
+                    .removePendingNotificationRequests(withIdentifiers: [Habit.reminderID(habit.id, day: day)])
+            }
         }
         return .result()
     }

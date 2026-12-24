@@ -240,4 +240,29 @@ final class HabitLogicTests: XCTestCase {
         XCTAssertEqual(decoded.first?.type, .count)
         XCTAssertNil(decoded.first?.deadlineHour)
     }
+
+    // MARK: Reminders go quiet once done (1.0.1)
+
+    func testReminderSkippedOnceCountGoalReached() {
+        var h = Habit(name: "Water", emoji: "💧", color: .ocean, goal: 2000, unit: "ml", step: 250)
+        XCTAssertFalse(h.reminderNotNeeded(on: day(0)))
+        h.log[Habit.key(day(0))] = 2000
+        XCTAssertTrue(h.reminderNotNeeded(on: day(0)))
+        XCTAssertFalse(h.reminderNotNeeded(on: day(1)))
+    }
+
+    func testReminderSkippedAfterLateCheckIn() {
+        var h = Habit(name: "Wake up early", emoji: "🌅", color: .sunny, goal: 1, unit: "days", step: 1,
+                      type: .checkIn, deadlineHour: 6, deadlineMinute: 30)
+        let key = Habit.key(day(0))
+        h.log[key] = 1
+        h.lateDays.append(key)
+        XCTAssertTrue(h.reminderNotNeeded(on: day(0)))
+    }
+
+    func testReminderIDIsPerDay() {
+        let id = UUID()
+        XCTAssertNotEqual(Habit.reminderID(id, day: day(0)), Habit.reminderID(id, day: day(1)))
+        XCTAssertTrue(Habit.reminderID(id, day: day(0)).hasPrefix("habit-"))
+    }
 }

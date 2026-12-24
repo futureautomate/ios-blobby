@@ -340,6 +340,19 @@ struct Habit: Identifiable, Codable, Equatable, Hashable {
         return String(format: "%02d:%02d", h, reminderMinute ?? 0)
     }
 
+    /// Reminder id for one habit on one day. Shared by the app and the widget so either can cancel it.
+    static func reminderID(_ id: UUID, day: Date) -> String { "habit-\(id.uuidString)-\(key(day))" }
+
+    /// True when that day's reminder would be pointless: goal reached, or already checked in
+    /// (late check-ins too). Limits never go quiet: their reminder is a "keep count" nudge.
+    func reminderNotNeeded(on day: Date) -> Bool {
+        switch type {
+        case .count: return isDone(on: day)
+        case .checkIn: return amount(on: day) >= 1
+        case .limit: return false
+        }
+    }
+
     static func key(_ date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)

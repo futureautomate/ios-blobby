@@ -33,54 +33,61 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied
     }
 
+    /// The previous rebuild. Each rebuild waits for it, so quick taps (+250 ml, +250 ml…) can't
+    /// interleave and leave an old "not done yet" reminder behind.
+    private var lastRebuild: Task<Void, Never>?
+
     func reschedule(_ habits: [Habit]) {
+        let previous = lastRebuild
+        lastRebuild = Task { @MainActor in
+            await previous?.value
+            await self.rebuild(habits)
+        }
+    }
+
+    private func rebuild(_ habits: [Habit]) async {
         let center = UNUserNotificationCenter.current()
-        let prefix = self.prefix
-        let daysAhead = self.daysAhead
+        let ours = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ours)
 
-        center.getPendingNotificationRequests { pending in
-            let ours = pending.map { $0.identifier }.filter { $0.hasPrefix(prefix) }
-            center.removePendingNotificationRequests(withIdentifiers: ours)
+        let cal = Calendar.current
+        let now = Date()
+        for habit in habits {
+            guard let hour = habit.reminderHour else { continue }
+            for d in 0..<daysAhead {
+                guard let day = cal.date(byAdding: .day, value: d, to: now) else { continue }
+                if !habit.isScheduled(on: day) { continue }        // rest day
+                if habit.reminderNotNeeded(on: day) { continue }  // goal reached / checked in: stay quiet
 
-            let cal = Calendar.current
-            let now = Date()
-            for habit in habits {
-                guard let hour = habit.reminderHour else { continue }
-                for d in 0..<daysAhead {
-                    guard let day = cal.date(byAdding: .day, value: d, to: now) else { continue }
-                    if !habit.isScheduled(on: day) { continue }        // rest day
-                    if d == 0 && habit.isDone(on: day) { continue }   // already done today: stay quiet
+                var comps = cal.dateComponents([.year, .month, .day], from: day)
+                comps.hour = hour
+                comps.minute = habit.reminderMinute ?? 0
+                guard let fire = cal.date(from: comps), fire > now else { continue }
 
-                    var comps = cal.dateComponents([.year, .month, .day], from: day)
-                    comps.hour = hour
-                    comps.minute = habit.reminderMinute ?? 0
-                    guard let fire = cal.date(from: comps), fire > now else { continue }
-
-                    let content = UNMutableNotificationContent()
-                    content.title = "\(habit.emoji) \(habit.name)"
-                    content.subtitle = habit.kind.reminderCheer
-                    switch habit.type {
-                    case .checkIn:
-                        content.body = habit.deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }
-                            ?? "Tap to check in for today. \(habit.kind.title) is cheering you on."
-                    case .limit:
-                        content.body = "Today's limit is \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). Log anything you have and \(habit.kind.title) keeps count."
-                    case .count:
-                        if d == 0 {
-                            let left = max(habit.goal - habit.amount(on: day), 0)
-                            content.body = "Just \(left.clean) \(habit.unitLabel(for: left)) to go. One tap and \(habit.kind.title) does a happy wiggle."
-                        } else {
-                            content.body = "Goal today: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). One tap at a time."
-                        }
+                let content = UNMutableNotificationContent()
+                content.title = "\(habit.emoji) \(habit.name)"
+                content.subtitle = habit.kind.reminderCheer
+                switch habit.type {
+                case .checkIn:
+                    content.body = habit.deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }
+                        ?? "Tap to check in for today. \(habit.kind.title) is cheering you on."
+                case .limit:
+                    content.body = "Today's limit is \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). Log anything you have and \(habit.kind.title) keeps count."
+                case .count:
+                    if d == 0 {
+                        let left = max(habit.goal - habit.amount(on: day), 0)
+                        content.body = "Just \(left.clean) \(habit.unitLabel(for: left)) to go. One tap and \(habit.kind.title) does a happy wiggle."
+                    } else {
+                        content.body = "Goal today: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). One tap at a time."
                     }
-                    content.sound = .default
-                    content.userInfo = ["habitID": habit.id.uuidString]
-
-                    let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-                    let request = UNNotificationRequest(identifier: "\(prefix)\(habit.id.uuidString)-\(d)",
-                                                        content: content, trigger: trigger)
-                    center.add(request)
                 }
+                content.sound = .default
+                content.userInfo = ["habitID": habit.id.uuidString]
+
+                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                let request = UNNotificationRequest(identifier: Habit.reminderID(habit.id, day: day),
+                                                    content: content, trigger: trigger)
+                try? await center.add(request)
             }
         }
     }
