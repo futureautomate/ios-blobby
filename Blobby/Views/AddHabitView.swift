@@ -259,8 +259,11 @@ struct AddHabitView: View {
                 LazyHGrid(rows: Array(repeating: GridItem(.fixed(40), spacing: 8), count: 3), spacing: 8) {
                     ForEach(all, id: \.self) { emojiTile($0).frame(width: 40).id($0) }
                 }
-                .padding(12)
+                .padding(9)
             }
+            // Keep scrolling stickers inside the outline so they never cover the card's border.
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+            .padding(3)
             .onAppear { proxy.scrollTo(emoji, anchor: .center) }
         }
         .cartoonCard(radius: 22)
