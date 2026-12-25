@@ -79,6 +79,7 @@ Generic how-to and the agreement summary: `APP-STORE-PUBLISHING-INDIA.md` §2–
 - 22 Dec pre-submit check: agreements, bank, tax Active; medical-device declaration = No; headline screenshots uploaded (tools/store-shots/build.py); TestFlight 0 crashes/feedback; Small Business Program: enrolment submitted (confirmation pending).
 - 23 Dec 00:28 IST: 1.0 (build 5) + Blobby Unlimited IAP submitted to App Review together (Waiting for Review). Manual release.
 - 24 Dec: v1.0.1 (build 6) uploaded to TestFlight — fix: reminder still fired after a habit was done (widget logs now cancel today's reminder; reminder rebuilds serialised so quick taps can't race; late check-ins silence the reminder; ids are per date `habit-<uuid>-<yyyy-MM-dd>`). Ship as the first update right after 1.0 is approved.
+- 25 Dec: 1.0 approved (Pending Developer Release), IAP Approved. Decision: hold the 1.0 release until 1.0.1 is tested. 1.0.1 build 7 adds the sticker strip: one horizontal scroll, 3 rows, 96 habit emoji (Apple's own), no keyboard picker.
 - TestFlight after launch: keep it for future betas. Testers' TestFlight build expires 90 days after upload; installing the App Store version replaces it and keeps habit data, but the sandbox Unlimited unlock does not carry over (use promo/offer codes for testers).
 - Next versions: 1.1 Apple Health steps → Siri/Shortcuts → 1.2 iCloud sync (conflict handling, test on 2 devices)
 - Agreement note: Blobby looks child-friendly, so per Schedule 2 §5.4 the paywall stays calm (no "Buy now"/"Upgrade now", no countdowns).
