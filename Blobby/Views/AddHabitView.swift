@@ -24,9 +24,6 @@ struct AddHabitView: View {
     @State private var useDeadline = false
     @State private var deadline = AddHabitView.time(6, 30)
     @FocusState private var focused: Bool
-    @State private var showAllStickers = false
-    @State private var ownEmojiText = ""
-    @FocusState private var ownEmojiFocused: Bool
 
     /// nil = creating a new habit, otherwise editing this one.
     private let existing: Habit?
@@ -57,20 +54,19 @@ struct AddHabitView: View {
         Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
     }
 
-    /// The first rows people see. "More stickers" opens the full set below; any other emoji
-    /// can be typed from the emoji keyboard with the "Your own" tile.
-    private let emojis = ["💧", "🥤", "🍵", "☕️", "🍎", "🥗", "🥦", "🍌",
-                          "👟", "🏃", "🚴", "🏋️", "🧘", "😴", "🌙", "☀️",
-                          "📖", "✍️", "💻", "🎸", "🎨", "🌿", "💊", "🦷"]
-
-    private let moreEmojis: [(String, [String])] = [
-        ("Food & drink", ["🥛", "🧃", "🍊", "🍓", "🥑", "🥕", "🍳", "🥣", "🍚", "🥜", "🍫", "🍬"]),
-        ("Move", ["🚶", "🏊", "🧗", "⚽️", "🏀", "🏸", "🎾", "🏏", "🤸", "🥊", "⛹️", "🛹"]),
-        ("Mind & rest", ["🧠", "🙏", "😌", "🛌", "🌅", "🌄", "🕯️", "🎧", "📵", "🫁", "💭", "🌈"]),
-        ("Learn & make", ["📚", "🗣️", "🎹", "🎻", "🎤", "📝", "🧩", "🔬", "📷", "🧶", "🛠️", "🌍"]),
-        ("Home & money", ["🧹", "🧺", "🍽️", "🪴", "🐶", "🐱", "💰", "📈", "🧾", "📞", "💌", "👨‍👩‍👧"]),
-        ("Care", ["🧴", "🪥", "🚿", "💅", "🩺", "⚖️", "🌞", "❤️", "⭐️", "🔥", "✅", "🎯"]),
-    ]
+    /// Apple's own emoji, habit-related, in one horizontally scrolling strip (3 rows).
+    private let emojis = ["💧", "🥤", "🍵", "☕️", "🥛", "🧃", "🍎", "🍊", "🍌", "🍓", "🥑", "🥗",
+                          "🥦", "🥕", "🍳", "🥣", "🍚", "🥜", "🍫", "🍬",
+                          "👟", "🏃", "🚶", "🚴", "🏊", "🏋️", "🧗", "🤸", "⚽️", "🏀", "🏸", "🎾",
+                          "🏏", "🥊", "⛹️", "🛹",
+                          "🧘", "🙏", "🧠", "😌", "😴", "🛌", "🌙", "☀️", "🌅", "🌄", "🕯️", "🎧",
+                          "📵", "🫁", "💭", "🌈",
+                          "📖", "📚", "✍️", "📝", "💻", "🗣️", "🎸", "🎹", "🎻", "🎤", "🎨", "🧩",
+                          "🔬", "📷", "🧶", "🛠️", "🌍",
+                          "🌿", "🪴", "🧹", "🧺", "🍽️", "🐶", "🐱", "💰", "📈", "🧾", "📞", "💌",
+                          "👨‍👩‍👧",
+                          "💊", "🦷", "🪥", "🧴", "🚿", "💅", "🩺", "⚖️", "🌞", "❤️", "⭐️", "🔥",
+                          "✅", "🎯"]
 
     private var isValid: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty && goal > 0 && step > 0 && !repeatDays.isEmpty
@@ -256,70 +252,18 @@ struct AddHabitView: View {
     }
 
     private var emojiGrid: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 8)
-        let known = Set(emojis + moreEmojis.flatMap(\.1))
-        return VStack(alignment: .leading, spacing: 12) {
-            LazyVGrid(columns: columns, spacing: 8) {
-                // A sticker picked from the keyboard (or an older habit's) stays visible first.
-                if !known.contains(emoji) { emojiTile(emoji) }
-                ForEach(emojis, id: \.self) { emojiTile($0) }
-            }
-            if showAllStickers {
-                ForEach(moreEmojis, id: \.0) { group in
-                    Text(group.0)
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Ink.color.opacity(0.6))
-                    LazyVGrid(columns: columns, spacing: 8) {
-                        ForEach(group.1, id: \.self) { emojiTile($0) }
-                    }
+        // An older habit's sticker that isn't in the list still shows, first.
+        let all = emojis.contains(emoji) ? emojis : [emoji] + emojis
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: Array(repeating: GridItem(.fixed(40), spacing: 8), count: 3), spacing: 8) {
+                    ForEach(all, id: \.self) { emojiTile($0).frame(width: 40).id($0) }
                 }
+                .padding(12)
             }
-            HStack(spacing: 10) {
-                Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { showAllStickers.toggle() }
-                } label: {
-                    Label(showAllStickers ? "Fewer" : "More stickers",
-                          systemImage: showAllStickers ? "chevron.up" : "square.grid.2x2")
-                        .font(.system(size: 15, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Ink.color)
-                        .frame(maxWidth: .infinity).frame(height: 40)
-                        .background(Capsule().fill(Card.color))
-                        .overlay(Capsule().stroke(Ink.color.opacity(0.2), lineWidth: 1.5))
-                }
-                .buttonStyle(BouncyButtonStyle())
-                ownEmojiField
-            }
+            .onAppear { proxy.scrollTo(emoji, anchor: .center) }
         }
-        .padding(12)
         .cartoonCard(radius: 22)
-    }
-
-    /// "Your own": opens the keyboard; switch to 😀 and tap any emoji.
-    private var ownEmojiField: some View {
-        ZStack {
-            Capsule().fill(Card.color)
-            Capsule().stroke(ownEmojiFocused ? Ink.color : Ink.color.opacity(0.2), lineWidth: ownEmojiFocused ? 2.5 : 1.5)
-            TextField("", text: $ownEmojiText)
-                .focused($ownEmojiFocused)
-                .opacity(0.02)                 // invisible, just catches the keyboard
-                .onChange(of: ownEmojiText) {
-                    if let e = ownEmojiText.last(where: \.isStickerEmoji) {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { emoji = String(e) }
-                        autoSuggestKind()
-                        previewBump += 1
-                        ownEmojiFocused = false
-                    }
-                    if !ownEmojiText.isEmpty { ownEmojiText = "" }
-                }
-            Label(ownEmojiFocused ? "Tap 😀 on the keyboard" : "Your own", systemImage: "face.smiling")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
-                .foregroundStyle(Ink.color)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .allowsHitTesting(false)
-        }
-        .frame(maxWidth: .infinity).frame(height: 40)
-        .contentShape(Capsule())
-        .onTapGesture { ownEmojiFocused = true }
     }
 
     private func emojiTile(_ e: String) -> some View {
@@ -848,11 +792,3 @@ struct CartoonToggle: View {
     }
 }
 
-extension Character {
-    /// A real emoji (😀, 🧘‍♀️, ❤️), not a digit or letter that only has an emoji form.
-    var isStickerEmoji: Bool {
-        guard let first = unicodeScalars.first else { return false }
-        if first.properties.isEmojiPresentation { return true }
-        return first.properties.isEmoji && unicodeScalars.count > 1
-    }
-}
