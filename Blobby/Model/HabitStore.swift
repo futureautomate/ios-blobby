@@ -73,9 +73,9 @@ final class HabitStore: ObservableObject {
         guard (h.log[key] ?? 0) < 1 else { return }
         habits[i].log[key] = 1
         let late = h.isLate(time)
-        if !late { noteWin() }
         if late && !habits[i].lateDays.contains(key) { habits[i].lateDays.append(key) }
         save()
+        if !late { noteWin() }
         let lastNight = !Calendar.current.isDate(day, inSameDayAs: time)
         let text = late ? "Checked in late · \(h.name)"
             : (lastNight ? "✓ Counted for last night · \(h.name)" : "✓ \(h.name)")
@@ -132,12 +132,18 @@ final class HabitStore: ObservableObject {
         if !wasDone && habits[i].isDone() { noteWin() }
     }
 
-    /// The first completion ever triggers the rating prompt (once per install, never in demo runs).
-    private func noteWin() {
-        let key = "reviewAskedForFirstWin"
-        guard LaunchOptions.demo == nil, !UserDefaults.standard.bool(forKey: key) else { return }
-        UserDefaults.standard.set(true, forKey: key)
-        firstWin = true
+    /// Rating prompt at a proud moment, not on day one: the first time any habit reaches a
+    /// 3-day streak, and once more at 14 days. Apple also limits how often the prompt can show.
+    /// Never in demo runs. Also called when the app opens, so wins logged from the widget count.
+    func noteWin() {
+        guard LaunchOptions.demo == nil else { return }
+        let best = habits.map(\.streak).max() ?? 0
+        for (days, key) in [(3, "reviewAskedAt3DayStreak"), (14, "reviewAskedAt14DayStreak")] {
+            guard best >= days, !UserDefaults.standard.bool(forKey: key) else { continue }
+            UserDefaults.standard.set(true, forKey: key)
+            firstWin = true
+            return
+        }
     }
 
     /// Checks (once per day) whether a missed day just ended a streak, so Home can say "welcome back"
@@ -185,7 +191,7 @@ final class HabitStore: ObservableObject {
     func reloadFromDisk() {
         guard persist else { return }
         let fresh = HabitFile.load()
-        if fresh != habits { habits = fresh }
+        if fresh != habits { habits = fresh; noteWin() }
     }
 
     private func save() {
