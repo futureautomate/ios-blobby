@@ -164,3 +164,4 @@ Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charge
 - Store screenshots regenerated from the exact build being submitted.
 
 - 29 Dec 22:20 IST: **1.0 RELEASED** to the App Store (147 countries). 1.0.1 (build 10: reminder fix, sticker strip, rating at 3-day streak) submitted to App Review, set to release automatically after approval, to all users at once. App Store link: https://apps.apple.com/app/id6847789313
+- 29 Dec: iPhone Duo check: GitHub macos-26 runner has Xcode 26.6 / iOS 26.5 only, no Duo simulator (latest: iPhone 17 family, Air, 17e). Duo testing + Duo screenshots wait for an Xcode 27 runner (also needed for the April 2027 SDK rule) or the Mac. Re-check with the "Simulator check" workflow.
