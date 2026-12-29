@@ -1,0 +1,16 @@
+# Manual helper: lists the Xcode versions, simulator device types and runtimes on the
+# macOS runner (e.g. to check whether a new iPhone model has a simulator yet).
+name: Simulator check
+on: workflow_dispatch
+jobs:
+  list:
+    runs-on: macos-26
+    steps:
+      - name: Xcode versions
+        run: ls /Applications | grep -i xcode; xcodebuild -version
+      - name: Device types (iPhone)
+        run: xcrun simctl list devicetypes | grep -i iphone
+      - name: Runtimes
+        run: xcrun simctl list runtimes
+      - name: Duo / fold check
+        run: xcrun simctl list devicetypes | grep -i -E "duo|fold" || echo "No Duo simulator on this runner"
