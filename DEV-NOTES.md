@@ -166,3 +166,15 @@ Purchase test passed: sandbox sheet showed ₹299 + "Beta testers are not charge
 - 29 Dec 22:20 IST: **1.0 RELEASED** to the App Store (147 countries). 1.0.1 (build 10: reminder fix, sticker strip, rating at 3-day streak) submitted to App Review, set to release automatically after approval, to all users at once. App Store link: https://apps.apple.com/app/id6847789313
 - 29 Dec: iPhone Duo check: GitHub macos-26 runner has Xcode 26.6 / iOS 26.5 only, no Duo simulator (latest: iPhone 17 family, Air, 17e). Duo testing + Duo screenshots wait for an Xcode 27 runner (also needed for the April 2027 SDK rule) or the Mac. Re-check with the "Simulator check" workflow.
 - 29 Dec: Name check. Another app "Blobby: Cute Habit Tracker" ($2.99) exists. USPTO "Blobby": no live mark for software/apps (BLOBBY pending = animated videos, class 35; software marks MR. BLOBBY/BLOBBYFISH dead). India not checked (CAPTCHA). Decision: keep the name Blobby; always share the direct link apps.apple.com/app/id6847789313.
+- 30 Dec 08:50 IST: **1.0.1 (build 10) live** (auto-released after review).
+
+## Launch and marketing (generic method: `../LAUNCH-AND-MARKETING-PLAYBOOK.md` on the laptop)
+- Store: promo text (on 1.0 and 1.0.1) "Start 2027 with a buddy for every habit. Free to start, one-time unlock, no subscription. No ads, no account. Miss a day? Your buddy keeps everything it earned." Description opens with the hook "Your habits deserve a buddy." (no emoji: ASC rejects 🫧 and ✓).
+- Apple nomination "Blobby launch - New Year 2027" submitted (App Launch, iPhone).
+- Offer codes: campaign "Launch free Unlimited (testers + early users)", 500 one-time codes for Blobby Unlimited, expire 31 Mar 2027. For testers (thank-you) and creators who say yes; shared privately only, never in public posts (yet). Redeem: `https://apps.apple.com/redeem?ctx=offercodes&id=6847789313&code=CODE`.
+- Posts: never mention how the app is built; no public TestFlight link; always the direct link apps.apple.com/app/id6847789313 (a same-named app exists).
+- Schedule: 30 Dec LinkedIn + X text (morning), Reel 7:30 PM, r/iosapps 8:30 PM · 1 Jan Reel #2, r/getdisciplined, launch video "Start 2027 with a buddy" · Tue 5 Jan Product Hunt 1:31 PM IST.
+- Creator outreach: Instagram cold DMs from @futureautomate (process in the playbook §3). Handles and replies: laptop `blobby/research/launch-log.md` (not in the public repo).
+- After launch: turn off the TestFlight public link; testers get offer codes privately.
+- Launch video: `tools/launch-ad/` — `ad.py` (flat 2D, pycairo → ffmpeg, 15.5 s) and `ad3d.html` + `cap3d.py` (cartoon 3D, three.js filmed with Playwright, 19 s, 1080×1080; `python3 cap3d.py preview 4.2 12.6` for frames, `render` for the mp4). Needs three.min.js (r160) and Nunito 800/900 TTFs next to it. Decision 30 Dec: 3D version is final for launch; no AI video tools (credits, off-model characters). Possible later: 9:16 cut for Reels.
+- Store headline screenshots: `tools/store-shots/build.py` (Playwright canvas sliced into 1206×2622 panels).
