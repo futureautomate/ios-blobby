@@ -6,7 +6,10 @@ import AppIntents
 struct BlobbyWidgetView: View {
     /// All habits; the widget shows only the ones on today's schedule (not resting or paused).
     let allHabits: [Habit]
-    private var habits: [Habit] { allHabits.filter { $0.isScheduled() } }
+    /// The moment this widget entry is for. WidgetKit renders future entries ahead of time,
+    /// so everything is computed for this date, never for "now" at render time.
+    var now: Date = Date()
+    private var habits: [Habit] { allHabits.filter { $0.isScheduled(on: now) } }
     /// Pass a family explicitly in the in-app preview; the widget reads it from the environment.
     var family: WidgetFamily? = nil
     @Environment(\.widgetFamily) private var envFamily
@@ -15,11 +18,11 @@ struct BlobbyWidgetView: View {
 
     /// Unfinished habits first, so the widget shows what still needs doing.
     private var ordered: [Habit] {
-        let open = habits.filter { !$0.goodToday }
+        let open = habits.filter { !$0.good(at: now) }
         // Among unfinished ones, those you can log right now come before ones that open later.
-        return open.filter { $0.widgetAction() != .tooEarly }
-            + open.filter { $0.widgetAction() == .tooEarly }
-            + habits.filter { $0.goodToday }
+        return open.filter { $0.widgetAction(now: now) != .tooEarly }
+            + open.filter { $0.widgetAction(now: now) == .tooEarly }
+            + habits.filter { $0.good(at: now) }
     }
 
     var body: some View {
@@ -50,12 +53,12 @@ struct BlobbyWidgetView: View {
                 .font(.cartoon(15))
                 .foregroundStyle(Ink.text)
                 .lineLimit(1)
-            Text(h.widgetStatus)
+            Text(h.widgetStatus(at: now))
                 .font(.cartoon(11, .semibold))
                 .foregroundStyle(Ink.text.opacity(0.7))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            ProgressPill(progress: h.barProgress, color: h.color, height: 8)
+            ProgressPill(progress: h.barProgress(at: now), color: h.color, height: 8)
                 .padding(.top, 3)
         }
     }
@@ -79,12 +82,12 @@ struct BlobbyWidgetView: View {
                         .foregroundStyle(Ink.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Text(h.widgetStatus)
+                    Text(h.widgetStatus(at: now))
                         .font(.cartoon(10, .semibold))
                         .foregroundStyle(Ink.text.opacity(0.7))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                    ProgressPill(progress: h.barProgress, color: h.color, height: 6)
+                    ProgressPill(progress: h.barProgress(at: now), color: h.color, height: 6)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -110,7 +113,7 @@ struct BlobbyWidgetView: View {
     // MARK: Large: header + up to six rows that share the height
 
     private var large: some View {
-        let done = habits.filter { $0.goodToday }.count
+        let done = habits.filter { $0.good(at: now) }.count
         let rows = Array(ordered.prefix(6))
         let extra = habits.count - rows.count
         return VStack(alignment: .leading, spacing: 6) {
@@ -135,13 +138,13 @@ struct BlobbyWidgetView: View {
                                     .foregroundStyle(Ink.text)
                                     .lineLimit(1)
                                 Spacer(minLength: 4)
-                                Text(h.widgetStatus)
+                                Text(h.widgetStatus(at: now))
                                     .font(.cartoon(11, .semibold))
                                     .foregroundStyle(Ink.text.opacity(0.7))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                             }
-                            ProgressPill(progress: h.barProgress, color: h.color, height: rows.count <= 4 ? 9 : 7)
+                            ProgressPill(progress: h.barProgress(at: now), color: h.color, height: rows.count <= 4 ? 9 : 7)
                         }
                         logButton(h, diameter: rows.count <= 4 ? 34 : 30)
                     }
@@ -167,12 +170,12 @@ struct BlobbyWidgetView: View {
     // MARK: Parts
 
     private func mascot(_ h: Habit, size: CGFloat) -> some View {
-        BlobMascot(progress: h.progress(), color: h.color, kind: h.kind, size: size,
+        BlobMascot(progress: h.progress(on: now), color: h.color, kind: h.kind, size: size,
                    sticker: h.emoji, accessories: h.unlocked, animated: false)
     }
 
     private func logButton(_ h: Habit, diameter: CGFloat) -> some View {
-        let action = h.widgetAction()
+        let action = h.widgetAction(now: now)
         let icon: String = {
             switch action {
             case .add: return "plus"

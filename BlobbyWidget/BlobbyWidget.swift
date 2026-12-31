@@ -17,13 +17,21 @@ struct HabitProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HabitEntry>) -> Void) {
-        let entry = HabitEntry(date: Date(), habits: HabitFile.load())
-        // Refresh at the next hour (check-in windows open, deadlines pass) and at midnight for a fresh day.
-        // Logging from the app or the widget refreshes it immediately.
+        // One entry per hour for the next day: check-in windows open, deadlines pass, and at midnight
+        // the widget switches to the new day on its own, even if iOS reloads the timeline late
+        // (it used to keep showing yesterday's progress until the next reload).
+        // Logging from the app or the widget reloads it immediately.
+        let habits = HabitFile.load()
         let cal = Calendar.current
-        let tomorrow = cal.startOfDay(for: Date().addingTimeInterval(24 * 60 * 60))
-        let nextHour = cal.nextDate(after: Date(), matching: DateComponents(minute: 0), matchingPolicy: .nextTime) ?? tomorrow
-        completion(Timeline(entries: [entry], policy: .after(min(nextHour, tomorrow))))
+        let now = Date()
+        var entries = [HabitEntry(date: now, habits: habits)]
+        var next = now
+        for _ in 0..<24 {
+            guard let hour = cal.nextDate(after: next, matching: DateComponents(minute: 0), matchingPolicy: .nextTime) else { break }
+            entries.append(HabitEntry(date: hour, habits: habits))
+            next = hour
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 
     /// Shown in the widget gallery before the user has any habits.
@@ -42,7 +50,7 @@ struct BlobbyWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: HabitProvider()) { entry in
-            BlobbyWidgetView(allHabits: entry.habits)
+            BlobbyWidgetView(allHabits: entry.habits, now: entry.date)
                 .containerBackground(Paper.color, for: .widget)
         }
         .configurationDisplayName("Blobby")

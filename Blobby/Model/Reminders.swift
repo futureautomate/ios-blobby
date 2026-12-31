@@ -67,20 +67,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
                 let content = UNMutableNotificationContent()
                 content.title = "\(habit.emoji) \(habit.name)"
                 content.subtitle = habit.kind.reminderCheer
-                switch habit.type {
-                case .checkIn:
-                    content.body = habit.deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }
-                        ?? "Tap to check in for today. \(habit.kind.title) is cheering you on."
-                case .limit:
-                    content.body = "Today's limit is \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). Log anything you have and \(habit.kind.title) keeps count."
-                case .count:
-                    if d == 0 {
-                        let left = max(habit.goal - habit.amount(on: day), 0)
-                        content.body = "Just \(left.clean) \(habit.unitLabel(for: left)) to go. One tap and \(habit.kind.title) does a happy wiggle."
-                    } else {
-                        content.body = "Goal today: \(habit.goal.clean) \(habit.unitLabel(for: habit.goal)). One tap at a time."
-                    }
-                }
+                content.body = habit.reminderBody(on: day, isToday: d == 0)
                 content.sound = .default
                 content.userInfo = ["habitID": habit.id.uuidString]
 

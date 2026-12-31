@@ -265,4 +265,23 @@ final class HabitLogicTests: XCTestCase {
         XCTAssertNotEqual(Habit.reminderID(id, day: day(0)), Habit.reminderID(id, day: day(1)))
         XCTAssertTrue(Habit.reminderID(id, day: day(0)).hasPrefix("habit-"))
     }
+
+    // MARK: Reminder text and widget day (1.0.2)
+
+    func testTodayReminderSaysWhatIsLeft() {
+        var h = Habit(name: "Water", emoji: "💧", color: .ocean, goal: 3000, unit: "ml", step: 250)
+        h.log[Habit.key(day(0))] = 1750
+        let body = h.reminderBody(on: day(0), isToday: true)
+        XCTAssertTrue(body.contains("1,250") || body.contains("1250"), body)
+        XCTAssertFalse(body.contains("3,000") || body.contains("3000"), body)
+    }
+
+    func testWidgetShowsTheEntryDayNotYesterday() {
+        var h = Habit(name: "Water", emoji: "💧", color: .ocean, goal: 3000, unit: "ml", step: 250)
+        h.log[Habit.key(day(-1))] = 1750
+        let morning = day(0).addingTimeInterval(6 * 3600)
+        XCTAssertTrue(h.widgetStatus(at: morning).hasPrefix("0 "), h.widgetStatus(at: morning))
+        XCTAssertTrue(h.widgetStatus(at: day(-1).addingTimeInterval(20 * 3600)).hasPrefix("1"))
+        XCTAssertEqual(h.barProgress(at: morning), 0)
+    }
 }

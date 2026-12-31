@@ -401,30 +401,52 @@ struct Habit: Identifiable, Codable, Equatable, Hashable {
     var onTrackToday: Bool { type == .limit && !isOver() }
 
     /// Check-in habits: tapped today (on time or late).
-    var checkedToday: Bool { type == .checkIn && amount(on: checkInDay(for: Date())) >= 1 }
+    var checkedToday: Bool { checked(at: Date()) }
+    func checked(at now: Date) -> Bool { type == .checkIn && amount(on: checkInDay(for: now)) >= 1 }
 
     /// "Going well today" for the Today header: goal reached, checked in on time, or under the limit so far.
-    var goodToday: Bool {
+    var goodToday: Bool { good(at: Date()) }
+    func good(at now: Date) -> Bool {
         switch type {
-        case .count: return isDone()
-        case .checkIn: return isDone(on: checkInDay(for: Date()))
-        case .limit: return !isOver()
+        case .count: return isDone(on: now)
+        case .checkIn: return isDone(on: checkInDay(for: now))
+        case .limit: return !isOver(on: now)
         }
     }
 
     /// Shown on the + button: ✓ when there's nothing more to do today.
-    var finishedToday: Bool {
+    var finishedToday: Bool { finished(at: Date()) }
+    func finished(at now: Date) -> Bool {
         switch type {
-        case .count: return isDone()
-        case .checkIn: return checkedToday
+        case .count: return isDone(on: now)
+        case .checkIn: return checked(at: now)
         case .limit: return false
         }
     }
 
     /// Progress bar: limit habits show how much of the limit is used.
-    var barProgress: Double {
-        guard type == .limit else { return progress() }
-        return goal > 0 ? min(amount() / goal, 1) : 0
+    var barProgress: Double { barProgress(at: Date()) }
+    func barProgress(at now: Date) -> Double {
+        guard type == .limit else { return progress(on: now) }
+        return goal > 0 ? min(amount(on: now) / goal, 1) : 0
+    }
+
+    /// Reminder text for one day. Today's count reminder says what's left, so it must be
+    /// rebuilt after every log (the app does this; the widget's Log button does too).
+    func reminderBody(on day: Date, isToday: Bool) -> String {
+        switch type {
+        case .checkIn:
+            return deadlineText.map { "Check in by \($0) and the streak lives on. Tap when it's done." }
+                ?? "Tap to check in for today. \(kind.title) is cheering you on."
+        case .limit:
+            return "Today's limit is \(goal.clean) \(unitLabel(for: goal)). Log anything you have and \(kind.title) keeps count."
+        case .count:
+            if isToday {
+                let left = max(goal - amount(on: day), 0)
+                return "Just \(left.clean) \(unitLabel(for: left)) to go. One tap and \(kind.title) does a happy wiggle."
+            }
+            return "Goal today: \(goal.clean) \(unitLabel(for: goal)). One tap at a time."
+        }
     }
 
     /// Check-in cards: "⏰ 2h 10m left" before the deadline, a gentle note after it.

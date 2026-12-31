@@ -24,9 +24,16 @@ struct LogHabitIntent: AppIntent {
             // The app isn't running, so cancel today's reminder here once the habit is done.
             let habit = habits[i]
             let day = habit.type == .checkIn ? habit.checkInDay(for: Date()) : Date()
+            let id = Habit.reminderID(habit.id, day: day)
+            let center = UNUserNotificationCenter.current()
             if habit.reminderNotNeeded(on: day) {
-                UNUserNotificationCenter.current()
-                    .removePendingNotificationRequests(withIdentifiers: [Habit.reminderID(habit.id, day: day)])
+                center.removePendingNotificationRequests(withIdentifiers: [id])
+            } else if let old = await center.pendingNotificationRequests().first(where: { $0.identifier == id }) {
+                // Still due: rewrite today's reminder so it says what's left ("1,250 ml to go"),
+                // not the amount from when the app last scheduled it.
+                let content = (old.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent()
+                content.body = habit.reminderBody(on: day, isToday: true)
+                try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: old.trigger))
             }
         }
         return .result()
@@ -40,9 +47,9 @@ extension Habit {
     func widgetAction(now: Date = Date()) -> WidgetAction {
         switch type {
         case .count, .limit:
-            return finishedToday ? .done : .add
+            return finished(at: now) ? .done : .add
         case .checkIn:
-            if checkedToday { return .done }
+            if checked(at: now) { return .done }
             return isTooEarlyToCheckIn(now) ? .tooEarly : .checkIn
         }
     }
@@ -66,12 +73,12 @@ extension Habit {
     }
 
     /// One short line under the name.
-    var widgetStatus: String {
+    func widgetStatus(at now: Date) -> String {
         switch type {
         case .count, .limit:
-            return "\(amount().clean) / \(goal.clean) \(unit)"
+            return "\(amount(on: now).clean) / \(goal.clean) \(unit)"
         case .checkIn:
-            if checkedToday { return "Done ✓" }
+            if checked(at: now) { return "Done ✓" }
             if let d = deadlineText { return "By \(d)" }
             return "Any time today"
         }
